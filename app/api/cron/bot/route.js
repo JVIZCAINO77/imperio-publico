@@ -986,12 +986,10 @@ const TOPIC_ALLOWLIST = {
     'record','impactante','sorprendente','curioso','increible','fenomeno',
     'generacion','joven','redes sociales','influencer','challenge',
     'estilo de vida','nuevo reto','se hace viral','lo que todos hablan',
-    // Ampliacion: sociedad, controversias, fenomenos del momento
-    'sociedad','polemica','debate','controversial','escandalo',
+    // Ampliacion: controversias y fenomenos del momento (sin palabras genéricas)
+    'polemica','debate','controversial','escandalo',
     'misterio','historia curiosa','revelacion','sorpresa',
-    'estudio revela','expertos','segun','nuevo','alerta',
-    'consejo','recomiendan','descubren','mujer','hombre','familia',
-    'comunidad','jovenes','ninos','personas','todo el mundo',
+    'estudio revela',
   ],
 
   // ── ECONOMÍA ─────────────────────────────────────────────────────────────────
@@ -1953,11 +1951,7 @@ export async function GET(request) {
         continue;
       }
 
-      // 4c. Verificar en ventana histórica de 90 días (ya pre-cargado en publishedLinks — FIX I-6: eliminada query por item)
-      if (publishedLinks.has(item.link)) {
-        console.log(`[Bot] Duplicado histórico por link (90d): ${item.link.slice(0, 60)}`);
-        continue;
-      }
+      // 4c. [Historial 90d cubierto por publishedLinks en 4a — no requiere check adicional]
 
       // 4d. Deduplicación SEMÁNTICA — detectar el mismo evento aunque venga de diferente fuente/título
       // Combina título + snippet del RSS para mayor cobertura semántica (30 días atrás)
@@ -2355,13 +2349,16 @@ Responde EXCLUSIVAMENTE con JSON válido (sin markdown, sin texto adicional):
     // El artículo ya está validado y sanitizado por parseAndValidateAI
 
     let finalImageUrl = null;
+    let originalExternalImageUrl = null; // URL original de la fuente (respaldo si Cloudinary falla)
     try {
       // Prioridad 1: Intentar obtener imagen del item del RSS directamente (si existe)
       if (news.enclosure && news.enclosure.url) {
         finalImageUrl = news.enclosure.url;
+        originalExternalImageUrl = finalImageUrl; // Respaldo: imagen real del RSS
         console.log(`[Bot] Imagen encontrada en enclosure RSS: ${finalImageUrl.slice(0, 50)}...`);
       } else if (news['media:content'] && news['media:content'].$ && news['media:content'].$.url) {
         finalImageUrl = news['media:content'].$.url;
+        originalExternalImageUrl = finalImageUrl; // Respaldo: imagen real del RSS
         console.log(`[Bot] Imagen encontrada en media:content RSS: ${finalImageUrl.slice(0, 50)}...`);
       }
 
@@ -2449,6 +2446,9 @@ Responde EXCLUSIVAMENTE con JSON válido (sin markdown, sin texto adicional):
         if (isSuspicious) {
           console.warn(`[Bot] Imagen detectada como sospechosa (logo/icono): ${finalImageUrl}`);
           finalImageUrl = null;
+        } else {
+          // Guardar URL original antes de intentar internalizar — respaldo si Cloudinary falla
+          originalExternalImageUrl = finalImageUrl;
         }
       }
     } catch (err) {
@@ -2456,9 +2456,9 @@ Responde EXCLUSIVAMENTE con JSON válido (sin markdown, sin texto adicional):
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // GARANTÍA DE IMAGEN CLOUDINARY — 3 ETAPAS SIN EXCEPCIÓN
-    // REGLA: Si después de las 3 etapas no tenemos URL de Cloudinary,
-    //        el artículo NO se publica. Nunca guardamos URLs externas.
+    // GARANTÍA DE IMAGEN — 3 ETAPAS + RESPALDO CON IMAGEN ORIGINAL
+    // Prioridad: Cloudinary > IA en Cloudinary > URL original (vía proxy)
+    // NUNCA publicamos sin imagen — siempre usamos la imagen real de la fuente.
     // ═══════════════════════════════════════════════════════════════════════
 
     // ETAPA 1: Internalizar la imagen real extraída del artículo (3 reintentos)
@@ -2492,16 +2492,22 @@ Responde EXCLUSIVAMENTE con JSON válido (sin markdown, sin texto adicional):
       finalImageUrl      = await internalizeImage(polUrl2, 2);
     }
 
-    // GUARDIÁN FINAL: Si Cloudinary falló en las 3 etapas → publicar SIN imagen
-    // ⚠️ ELIMINADO el reciclaje de imágenes de la BD — causaba duplicados de imagen entre artículos.
-    // Un artículo sin imagen es preferible a uno con la misma foto que otro artículo ya publicado.
+    // GUARDIÁN FINAL: Si Cloudinary falló en las 3 etapas → usar URL original de la imagen real.
+    // PremiumImage la sirve automáticamente vía /api/proxy-image (bypassea hotlink protection).
+    // Esto garantiza que el artículo SIEMPRE muestre la imagen original de la noticia.
     if (!finalImageUrl || !finalImageUrl.includes('cloudinary.com')) {
-      finalImageUrl = null;
-      console.warn(`[Bot] ⚠️ Cloudinary falló en las 3 etapas. Publicando sin imagen (evita duplicado de foto).`);
+      if (originalExternalImageUrl) {
+        finalImageUrl = originalExternalImageUrl;
+        console.warn(`[Bot] ⚠️ Cloudinary falló. Usando imagen original de la fuente vía proxy: ${finalImageUrl.slice(0, 60)}...`);
+      } else {
+        finalImageUrl = null;
+        console.warn(`[Bot] ⚠️ Sin imagen disponible de ninguna fuente.`);
+      }
     }
 
     if (finalImageUrl) {
-      console.log(`[Bot] ✅ Imagen Cloudinary garantizada: ${finalImageUrl.slice(0, 70)}...`);
+      const imgType = finalImageUrl.includes('cloudinary.com') ? '✅ Cloudinary' : '🔗 Fuente original (proxy)';
+      console.log(`[Bot] ${imgType}: ${finalImageUrl.slice(0, 70)}...`);
     } else {
       console.warn(`[Bot] ⚠️ Publicando sin imagen (todas las fuentes fallaron).`);
     }

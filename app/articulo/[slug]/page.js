@@ -213,7 +213,7 @@ export default async function ArticlePage({ params }) {
 
               <figure className="mb-10 group">
                 <PremiumImage
-                  src={article.image || '/images/placeholder-news.jpg'}
+                  src={article.image || null}
                   alt={article.imageAlt || article.title}
                   category={article.category}
                   containerClassName="w-full min-h-[300px] md:min-h-[500px] max-h-[85vh] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] rounded-3xl border border-slate-100 group-hover:border-red-100 transition-colors"

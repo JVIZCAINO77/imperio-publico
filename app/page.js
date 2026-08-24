@@ -82,24 +82,23 @@ export default async function HomePage() {
           <div className="lg:border-r border-[#E5E5E5] lg:pr-12">
             {pool[0] && (
               <Link href={`/articulo/${pool[0].slug}`} className="group block">
-                {pool[0].image && (
-                  <div className="relative overflow-hidden mb-6 shadow-[0_4px_24px_rgba(0,0,0,0.10)]">
-                    <PremiumImage
-                      src={pool[0].image}
-                      alt={pool[0].title}
-                      category={pool[0].category}
-                      containerClassName="w-full aspect-[16/9] md:aspect-[21/9]"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.015]"
-                      priority={true}
-                      width={1200}
-                    />
-                    <div className="absolute top-4 left-4">
-                      <span className="bg-[#C8102E] text-white text-[0.5rem] font-bold uppercase tracking-[0.3em] px-3 py-1.5">
-                        {pool[0].category === 'noticias' ? 'Nacional' : pool[0].category}
-                      </span>
-                    </div>
+                {/* Siempre mostrar imagen — PremiumImage usa fallback de categoría si image es null */}
+                <div className="relative overflow-hidden mb-6 shadow-[0_4px_24px_rgba(0,0,0,0.10)]">
+                  <PremiumImage
+                    src={pool[0].image}
+                    alt={pool[0].title}
+                    category={pool[0].category}
+                    containerClassName="w-full aspect-[16/9] md:aspect-[21/9]"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.015]"
+                    priority={true}
+                    width={1200}
+                  />
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-[#C8102E] text-white text-[0.5rem] font-bold uppercase tracking-[0.3em] px-3 py-1.5">
+                      {pool[0].category === 'noticias' ? 'Nacional' : pool[0].category}
+                    </span>
                   </div>
-                )}
+                </div>
 
                 <h1
                   className="editorial-title text-[2.6rem] md:text-[3.2rem] lg:text-[3.6rem] leading-[1.08] tracking-[-0.02em] text-[#111111] mb-5 group-hover:text-[#C8102E] transition-colors duration-300"
@@ -271,18 +270,17 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {pool.slice(13, 19).map((art) => (
                 <Link key={art.id} href={`/articulo/${art.slug}`} className="group block border-b border-[#E5E5E5] pb-7">
-                  {art.image && (
-                    <div className="overflow-hidden mb-4 shadow-[0_2px_12px_rgba(0,0,0,0.07)]">
-                      <PremiumImage
-                        src={art.image}
-                        alt={art.title}
-                        category={art.category}
-                        containerClassName="aspect-[16/9] w-full"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        width={480}
-                      />
-                    </div>
-                  )}
+                  {/* Siempre mostrar imagen — PremiumImage usa fallback de categoría si image es null */}
+                  <div className="overflow-hidden mb-4 shadow-[0_2px_12px_rgba(0,0,0,0.07)]">
+                    <PremiumImage
+                      src={art.image}
+                      alt={art.title}
+                      category={art.category}
+                      containerClassName="aspect-[16/9] w-full"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      width={480}
+                    />
+                  </div>
                   <CategoryBadge category={art.category} className="mb-2 block" />
                   <h3 className="card-title text-[0.95rem] leading-snug text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-3 mb-2.5">
                     {art.title}
