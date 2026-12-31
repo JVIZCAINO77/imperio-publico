@@ -89,8 +89,8 @@ export default async function HomePage() {
                     src={pool[0].image}
                     alt={pool[0].title}
                     category={pool[0].category}
-                    containerClassName="w-full aspect-[16/9] md:aspect-[21/9]"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.015]"
+                    containerClassName="w-full aspect-video"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.015]"
                     priority={true}
                     width={1200}
                   />

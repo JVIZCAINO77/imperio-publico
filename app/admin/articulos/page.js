@@ -63,7 +63,7 @@ export default async function AdminArticlesPage({ searchParams }) {
     // Página actual paginada
     let query = admin
       .from('articles')
-      .select('id, slug, title, excerpt, image, category, author, publishedAt, featured, trending, author_id')
+      .select('id, slug, title, excerpt, image, category, author, publishedAt, featured, trending, author_id, status')
       .order('publishedAt', { ascending: false })
       .range(offset, offset + PAGE_SIZE - 1);
 

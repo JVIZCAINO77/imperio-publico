@@ -30,7 +30,7 @@ export default function ArticleCarousel({ articles = [], visibleCount = 3 }) {
 
   return (
     <div className="relative">
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
         {visible.map((art) => (
           <Link key={art.id} href={`/articulo/${art.slug}`} className="group block">
             {art.image && (

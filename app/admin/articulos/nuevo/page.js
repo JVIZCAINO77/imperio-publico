@@ -14,6 +14,7 @@ export default function NewArticlePage() {
   const [content, setContent] = useState('');
   const [category, setCategory] = useState('noticias');
   const [image, setImage] = useState('');
+  const [imageAlt, setImageAlt] = useState('');
   const [author, setAuthor] = useState('');
   const [tags, setTags] = useState('');
   const [sourceLink, setSourceLink] = useState('');
@@ -26,8 +27,7 @@ export default function NewArticlePage() {
   
   const router = useRouter();
 
-  const handlePublish = async (e) => {
-    e.preventDefault();
+  const submitArticle = async (targetStatus) => {
     setLoading(true);
 
     const parsedTags = tags.trim()
@@ -44,11 +44,13 @@ export default function NewArticlePage() {
           content,
           category,
           image,
+          imageAlt,
           author,
           tags: parsedTags,
           sourceLink,
           featured,
           trending,
+          status: targetStatus,
         }),
       });
 
@@ -64,15 +66,20 @@ export default function NewArticlePage() {
         return;
       }
 
-      setSuccess(true);
+      setSuccess(targetStatus);
       setTimeout(() => {
         router.push('/admin/articulos');
         router.refresh();
-      }, 1500);
+      }, 1200);
     } catch (err) {
       alert(`Error de red: ${err.message}`);
       setLoading(false);
     }
+  };
+
+  const handlePublish = async (e) => {
+    e.preventDefault();
+    await submitArticle('published');
   };
 
   return (
@@ -160,6 +167,17 @@ export default function NewArticlePage() {
                 />
 
                 <div>
+                  <label className="block text-[14px] font-bold text-[#2d3748] mb-2">Pie de foto / Crédito</label>
+                  <input
+                    type="text"
+                    value={imageAlt}
+                    onChange={(e) => setImageAlt(e.target.value)}
+                    className="w-full px-4 py-3 bg-slate-50 border border-gray-100 font-medium text-xs outline-none focus:border-red-600"
+                    placeholder="Ej: Vista del acto oficial. FOTO: AGENCIA / REDACCIÓN"
+                  />
+                </div>
+
+                <div>
                   <label className="block text-[14px] font-bold text-[#2d3748] mb-3">Firma (Autor)</label>
                   <input
                     type="text"
@@ -231,15 +249,26 @@ export default function NewArticlePage() {
                    </p>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading || success}
-                  className={`w-full py-6 text-[10px] font-black uppercase tracking-[0.4em] transition-all ${
-                    success ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-red-600'
-                  }`}
-                >
-                  {loading ? 'Publicando...' : success ? '¡Publicado!' : 'Lanzar Primicia'}
-                </button>
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={loading || !!success}
+                    onClick={() => submitArticle('draft')}
+                    className="w-full py-4 text-[10px] font-black uppercase tracking-[0.3em] border-2 border-black bg-white text-black hover:bg-slate-100 transition-all disabled:opacity-50"
+                  >
+                    {success === 'draft' ? '¡Borrador Guardado!' : 'Guardar Borrador'}
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={loading || !!success}
+                    className={`w-full py-5 text-[10px] font-black uppercase tracking-[0.35em] transition-all ${
+                      success === 'published' ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-red-600'
+                    }`}
+                  >
+                    {loading ? 'Guardando...' : success === 'published' ? '¡Publicado!' : 'Lanzar Primicia'}
+                  </button>
+                </div>
              </div>
           </div>
         </form>

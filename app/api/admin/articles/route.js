@@ -99,7 +99,8 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { title, excerpt, content, category, image, author, tags, sourceLink, featured, trending } = body;
+    const { title, excerpt, content, category, image, imageAlt, author, tags, sourceLink, featured, trending, status } = body;
+    const articleStatus = status === 'draft' ? 'draft' : 'published';
 
     if (!title || !excerpt || !content) {
       return NextResponse.json({ error: 'Faltan campos requeridos: title, excerpt, content' }, { status: 400 });
@@ -136,7 +137,8 @@ export async function POST(request) {
       excerpt,
       content,
       category: category || 'noticias',
-      image: image || 'https://images.unsplash.com/photo-1504711331083-9c897949ff59?auto=format&fit=crop&w=1200&h=630&q=80',
+      image: image || 'https://images.unsplash.com/photo-1504711331083-9c897949ff59?auto=format&fit=crop&w=1200&h=675&q=80',
+      imageAlt: imageAlt?.trim() || null,
       author: authorName,
       author_id: user.id,
       tags: Array.isArray(tags) ? tags : null,
@@ -144,6 +146,7 @@ export async function POST(request) {
       publishedAt: new Date().toISOString(),
       featured: !!featured,
       trending: !!trending,
+      status: articleStatus,
     };
 
     const { data, error } = await supabase
@@ -159,14 +162,16 @@ export async function POST(request) {
 
     revalidatePath('/admin/articulos');
     revalidatePath('/admin');
-    revalidatePath('/');
-    if (category) revalidatePath(`/categoria/${category}`);
-    revalidatePath(`/articulo/${data.slug}`);
-    revalidatePath('/feed.xml');
-    revalidatePath('/news-sitemap.xml');
-    revalidatePath('/sitemap.xml');
+    if (articleStatus === 'published') {
+      revalidatePath('/');
+      if (category) revalidatePath(`/categoria/${category}`);
+      revalidatePath(`/articulo/${data.slug}`);
+      revalidatePath('/feed.xml');
+      revalidatePath('/news-sitemap.xml');
+      revalidatePath('/sitemap.xml');
+    }
 
-    return NextResponse.json({ success: true, id: data.id, slug: data.slug }, { status: 201 });
+    return NextResponse.json({ success: true, id: data.id, slug: data.slug, status: articleStatus }, { status: 201 });
 
   } catch (err) {
     console.error('[POST /api/admin/articles] Unhandled:', err);
@@ -184,7 +189,8 @@ export async function PATCH(request) {
     }
 
     const body = await request.json();
-    const { id, title, excerpt, content, category, image, author, tags, sourceLink, featured, trending } = body;
+    const { id, title, excerpt, content, category, image, imageAlt, author, tags, sourceLink, featured, trending, status } = body;
+    const articleStatus = status === 'draft' ? 'draft' : 'published';
 
     if (!id) {
       return NextResponse.json({ error: 'Falta el ID del artículo' }, { status: 400 });
@@ -214,11 +220,13 @@ export async function PATCH(request) {
         content,
         category,
         image,
+        imageAlt: imageAlt?.trim() || null,
         author,
         tags: Array.isArray(tags) ? tags : null,
         source_link: sourceLink?.trim() || null,
         featured: !!featured,
         trending: !!trending,
+        status: articleStatus,
         updated_at: new Date().toISOString(),
       })
       .eq('id', id);

@@ -16,6 +16,8 @@ export default function EditArticlePage() {
   const [content, setContent] = useState('');
   const [category, setCategory] = useState('noticias');
   const [image, setImage] = useState('');
+  const [imageAlt, setImageAlt] = useState('');
+  const [status, setStatus] = useState('published');
   const [author, setAuthor] = useState('');
   const [tags, setTags] = useState('');
   const [sourceLink, setSourceLink] = useState('');
@@ -51,6 +53,8 @@ export default function EditArticlePage() {
         setContent(data.content);
         setCategory(data.category);
         setImage(data.image);
+        setImageAlt(data.imageAlt || '');
+        setStatus(data.status === 'draft' ? 'draft' : 'published');
         setAuthor(data.author);
         setTags(Array.isArray(data.tags) ? data.tags.join(', ') : (data.tags || ''));
         setSourceLink(data.source_link || '');
@@ -65,8 +69,7 @@ export default function EditArticlePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]); // supabase y router son instancias estables — añadirlos causaría bucle infinito
 
-  const handleUpdate = async (e) => {
-    e.preventDefault();
+  const saveArticle = async (targetStatus) => {
     setSaving(true);
 
     const parsedTags = tags.trim()
@@ -84,11 +87,13 @@ export default function EditArticlePage() {
           content,
           category,
           image,
+          imageAlt,
           author,
           tags: parsedTags,
           sourceLink,
           featured,
           trending,
+          status: targetStatus,
         }),
       });
 
@@ -104,6 +109,7 @@ export default function EditArticlePage() {
         return;
       }
 
+      setStatus(targetStatus);
       setSuccess(true);
       setTimeout(() => {
         router.push('/admin/articulos');
@@ -113,6 +119,11 @@ export default function EditArticlePage() {
       alert(`Error de red: ${err.message}`);
       setSaving(false);
     }
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    await saveArticle(status);
   };
 
   if (loading) return <div className="p-20 text-center font-black uppercase tracking-widest text-slate-300">Cargando Artículo...</div>;
@@ -201,6 +212,17 @@ export default function EditArticlePage() {
                 />
 
                 <div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Pie de foto / Crédito</label>
+                  <input
+                    type="text"
+                    value={imageAlt}
+                    onChange={(e) => setImageAlt(e.target.value)}
+                    className="w-full px-4 py-3 bg-slate-50 border border-gray-100 font-medium text-xs outline-none focus:border-red-600"
+                    placeholder="Ej: Vista del acto oficial. FOTO: AGENCIA / REDACCIÓN"
+                  />
+                </div>
+
+                <div>
                   <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Firma (Autor)</label>
                   <input
                     type="text"
@@ -265,15 +287,27 @@ export default function EditArticlePage() {
                    </p>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={saving || success}
-                  className={`w-full py-6 text-[10px] font-black uppercase tracking-[0.4em] transition-all ${
-                    success ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-red-600'
-                  }`}
-                >
-                  {saving ? 'Guardando...' : success ? '¡Actualizado!' : 'Guardar Cambios'}
-                </button>
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={saving || success}
+                    onClick={() => saveArticle('draft')}
+                    className="w-full py-4 text-[10px] font-black uppercase tracking-[0.3em] border-2 border-black bg-white text-black hover:bg-slate-100 transition-all disabled:opacity-50"
+                  >
+                    {saving ? 'Guardando...' : 'Guardar Borrador'}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={saving || success}
+                    onClick={() => saveArticle('published')}
+                    className={`w-full py-5 text-[10px] font-black uppercase tracking-[0.35em] transition-all ${
+                      success ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-red-600'
+                    }`}
+                  >
+                    {saving ? 'Guardando...' : success ? '¡Actualizado!' : status === 'draft' ? 'Publicar Ahora' : 'Guardar Cambios'}
+                  </button>
+                </div>
              </div>
           </div>
         </form>

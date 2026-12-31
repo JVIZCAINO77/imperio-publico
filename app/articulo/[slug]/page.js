@@ -163,6 +163,18 @@ export default async function ArticlePage({ params }) {
     }
   };
 
+  const sectionLabel = getCategoryBySlug(article.category)?.label || 'Nacional';
+  const exactDateTime = article.publishedAt
+    ? new Date(article.publishedAt).toLocaleString('es-DO', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'America/Santo_Domingo',
+      })
+    : '';
+
   return (
     <>
       <script
@@ -175,64 +187,93 @@ export default async function ArticlePage({ params }) {
         {/* Contador de vistas — invisible, fire & forget */}
         <ViewCounter slug={article.slug} />
 
-        <div className="max-w-6xl mx-auto px-6 py-4 md:py-8">
+        <div className="max-w-6xl mx-auto px-5 md:px-6 py-5 md:py-8">
 
-          {/* 1. CABECERA EDITORIAL */}
-          <header className="mb-4 md:mb-10 border-b-[3px] border-black pb-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                {article.category?.toLowerCase() !== 'noticias' && (
-                  <span className="bg-red-600 text-white px-3 py-1 text-[10px] font-black uppercase tracking-widest italic">
-                    {article.category}
-                  </span>
+          {/* 1. CABECERA EDITORIAL COMPACTA (estilo referencia El Nuevo Diario) */}
+          <header className="mb-6 border-b border-slate-200 pb-5">
+            <div className="flex flex-wrap items-center gap-2.5 mb-3">
+              <Link
+                href={`/categoria/${article.category || 'noticias'}`}
+                className="bg-[#C8102E] text-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] hover:bg-black transition-colors"
+              >
+                {sectionLabel}
+              </Link>
+              {article.trending && (
+                <span className="flex items-center gap-1.5 bg-black text-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em]">
+                  <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
+                  Tendencia
+                </span>
+              )}
+              {article.featured && !article.trending && (
+                <span className="bg-slate-900 text-white px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em]">
+                  Impacto
+                </span>
+              )}
+            </div>
+
+            <h1 className="editorial-title text-[1.75rem] sm:text-[2.1rem] md:text-[2.5rem] lg:text-[2.75rem] leading-[1.12] tracking-[-0.02em] font-black text-black mb-3">
+              {displayTitle}
+            </h1>
+
+            {displayExcerpt && (
+              <p className="text-[1.0625rem] md:text-[1.1875rem] font-serif text-slate-600 leading-[1.5] line-clamp-2 max-w-4xl mb-4">
+                {displayExcerpt}
+              </p>
+            )}
+
+            {/* Firma, avatar, fecha/hora exacta y tiempo de lectura compactos arriba */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs text-slate-500">
+              <div className="flex items-center gap-2.5">
+                {article.author_avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={article.author_avatar}
+                    alt={article.author || 'Autor'}
+                    className="w-8 h-8 rounded-full object-cover border border-slate-200"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-[11px] font-black uppercase">
+                    {(article.author?.[0] || 'I')}
+                  </div>
                 )}
-                {(article.featured || article.trending) && (
-                  <span className="flex items-center gap-1.5 bg-black text-white px-3 py-1 text-[10px] font-black uppercase tracking-widest animate-pulse">
-                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                    {article.trending ? 'Tendencia Global' : 'Impacto Nacional'}
-                  </span>
-                )}
+                <span className="font-bold text-slate-900">
+                  Por {article.author || 'Redacción Imperio Público'}
+                </span>
               </div>
-              <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">
-                <span>{formatDate(article.publishedAt)}</span>
+
+              <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500">
+                <time dateTime={article.publishedAt}>{exactDateTime}</time>
                 <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
                 <span className="flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                  {calculateReadingTime(article.content)} min
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  {calculateReadingTime(article.content)} min de lectura
                 </span>
               </div>
             </div>
-            <h1 className="editorial-title text-4xl md:text-6xl lg:text-8xl leading-[0.95] tracking-tighter">
-              {displayTitle}
-            </h1>
           </header>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
 
             <div className="lg:col-span-8 space-y-6">
 
-              <figure className="mb-10 group">
+              <figure className="mb-6 group">
                 <PremiumImage
                   src={article.image || null}
                   alt={article.imageAlt || article.title}
                   category={article.category}
-                  containerClassName="w-full min-h-[300px] md:min-h-[500px] max-h-[85vh] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.3)] rounded-3xl border border-slate-100 group-hover:border-red-100 transition-colors"
-                  className="w-full h-full object-contain transition-transform group-hover:scale-[1.01] duration-1000"
+                  containerClassName="w-full aspect-video bg-slate-100 rounded-xl overflow-hidden shadow-md border border-slate-100"
+                  className="w-full h-full object-cover object-center transition-transform group-hover:scale-[1.01] duration-700"
                   priority={true}
                   width={1200}
                 />
                 {article.imageAlt && (
-                  <figcaption className="mt-4 text-center overline-label !text-slate-400 italic">
-                    Créditos: {article.imageAlt}
+                  <figcaption className="mt-2.5 text-left text-xs md:text-[13px] italic text-slate-500 leading-snug">
+                    {article.imageAlt}
                   </figcaption>
                 )}
               </figure>
 
-              <p className="text-xl md:text-2xl font-serif text-slate-800 leading-snug">
-                {displayExcerpt}
-              </p>
-
-              <AudioReader title={displayTitle} text={stripHtml(article.content)} />
+              <AudioReader title={displayTitle} excerpt={displayExcerpt} text={stripHtml(article.content)} />
 
               <div className="prose-news pt-4">
                 {article.content?.trim().startsWith('<') ? (
@@ -339,45 +380,28 @@ export default async function ArticlePage({ params }) {
                   </div>
                 )}
 
-                <div className="bg-[#F9FAFB] border border-slate-100 p-6 md:p-8 rounded-sm flex flex-col md:flex-row gap-6 md:gap-10 items-center md:items-start group">
-                  <div className="relative w-32 h-32 flex-shrink-0">
-                    <div className="absolute inset-0 bg-red-600 rounded-full scale-[1.03] opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                <div className="bg-slate-50 border border-slate-100 px-5 py-4 rounded-sm flex items-center gap-4">
+                  <div className="relative w-11 h-11 flex-shrink-0">
                     {article.author_avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={article.author_avatar}
                         alt={article.author}
-                        className="w-full h-full rounded-full object-cover border-4 border-white shadow-md relative z-10"
+                        className="w-full h-full rounded-full object-cover border border-slate-200"
                         onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
                       />
                     ) : null}
-                    <div className={`w-full h-full bg-slate-200 flex items-center justify-center text-slate-400 font-black text-4xl rounded-full border-4 border-white shadow-md relative z-10 ${article.author_avatar ? 'hidden' : 'flex'}`}>
+                    <div className={`w-full h-full bg-slate-200 flex items-center justify-center text-slate-500 font-black text-sm rounded-full ${article.author_avatar ? 'hidden' : 'flex'}`}>
                       {article.author?.[0] || 'A'}
                     </div>
                   </div>
-
-                  <div className="flex-1 text-center md:text-left space-y-3">
-                    <h3 className="text-xl md:text-2xl font-black text-red-600 uppercase tracking-tighter italic leading-none">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-black text-slate-900 uppercase tracking-wide">
                       {article.author || 'Redacción Imperio Público'}
-                    </h3>
-                    <p className="text-sm md:text-base text-slate-600 leading-relaxed font-serif italic max-w-2xl">
-                      {article.author_bio || 'Periodista especializado en actualidad y análisis editorial. Corresponsal comprometido con la veracidad informativa en el equipo de Imperio Público.'}
                     </p>
-
-                    <div className="flex items-center justify-center md:justify-start gap-4 pt-2">
-                      <a href={`mailto:${article.author_email || process.env.NEXT_PUBLIC_EDITORIAL_EMAIL || 'redaccion@imperiopublico.com'}`} className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-600 shadow-sm transition-all hover:scale-110" title="Email">
-                        <span className="font-bold text-lg">@</span>
-                      </a>
-                      <a href={SITE_CONFIG.social.twitter} target="_blank" rel="noopener noreferrer" className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-black hover:border-black shadow-sm transition-all hover:scale-110" title="X (Twitter)">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.49h2.039L6.486 3.24H4.298l13.311 17.403z" /></svg>
-                      </a>
-                      <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer" className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-600 shadow-sm transition-all hover:scale-110" title="Facebook">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
-                      </a>
-                      <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer" className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-pink-600 hover:border-pink-600 shadow-sm transition-all hover:scale-110" title="Instagram">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
-                      </a>
-                    </div>
+                    <p className="text-xs text-slate-500 font-serif italic line-clamp-2">
+                      {article.author_bio || 'Equipo editorial de Imperio Público.'}
+                    </p>
                   </div>
                 </div>
               </div>

@@ -45,6 +45,9 @@ export default function ImageUpload({ value, onChange, label = "Imagen Destacada
       <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
         {label}
       </label>
+      <p className="text-[10px] text-slate-500 font-semibold -mt-2">
+        Sube la foto en horizontal 1920×1080 (proporción 16:9).
+      </p>
 
       <div className="relative group">
         {value ? (

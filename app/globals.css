@@ -67,28 +67,38 @@
   .prose-news {
     font-family: var(--font-sans);
     font-size: 1.125rem;
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--foreground);
-    max-width: 750px;
+    max-width: 780px;
     margin-left: auto;
     margin-right: auto;
-    text-align: justify;
-    text-justify: inter-word;
+    text-align: left;
     hyphens: none !important;
     word-break: normal !important;
     overflow-wrap: break-word;
     transition: color 0.5s ease;
   }
 
+  @media (min-width: 768px) {
+    .prose-news {
+      font-size: 1.1875rem;
+    }
+  }
+
   .paragraph-text {
     font-family: var(--font-sans);
-    font-size: 1.15rem;
-    line-height: 1.9; /* Mayor interlineado para lectura premium */
-    color: var(--foreground); /* Fix I7: usar variable CSS para dark mode */
-    margin-bottom: 1.5rem; /* Más espacio entre párrafos */
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: var(--foreground);
+    margin-bottom: 1.25rem;
     display: block;
-    text-align: justify;
-    text-justify: inter-word;
+    text-align: left;
+  }
+
+  @media (min-width: 768px) {
+    .paragraph-text {
+      font-size: 1.1875rem;
+    }
   }
 
   .drop-cap::first-letter {

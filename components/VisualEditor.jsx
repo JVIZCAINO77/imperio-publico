@@ -150,6 +150,33 @@ export default function VisualEditor({ content, onChange, onPasting }) {
         <div className="w-[1px] h-5 bg-gray-300 mx-2" />
 
         <ToolbarButton 
+          active={editor.isActive({ textAlign: 'left' })} 
+          onClick={() => editor.chain().focus().setTextAlign('left').run()}
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="21" y1="6" x2="3" y2="6"></line><line x1="15" y1="12" x2="3" y2="12"></line><line x1="17" y1="18" x2="3" y2="18"></line></svg>
+          } 
+          title="Alinear a la izquierda" 
+        />
+        <ToolbarButton 
+          active={editor.isActive({ textAlign: 'center' })} 
+          onClick={() => editor.chain().focus().setTextAlign('center').run()}
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="21" y1="6" x2="3" y2="6"></line><line x1="17" y1="12" x2="7" y2="12"></line><line x1="19" y1="18" x2="5" y2="18"></line></svg>
+          } 
+          title="Centrar" 
+        />
+        <ToolbarButton 
+          active={editor.isActive({ textAlign: 'justify' })} 
+          onClick={() => editor.chain().focus().setTextAlign('justify').run()}
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="12" x2="3" y2="12"></line><line x1="21" y1="18" x2="3" y2="18"></line></svg>
+          } 
+          title="Justificar" 
+        />
+
+        <div className="w-[1px] h-5 bg-gray-300 mx-2" />
+
+        <ToolbarButton 
           active={editor.isActive('bulletList')} 
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           icon={

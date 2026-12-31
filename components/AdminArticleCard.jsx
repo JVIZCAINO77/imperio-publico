@@ -110,12 +110,17 @@ export default function AdminArticleCard({ article, isAdmin }) {
 
   return (
     <div className="group bg-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden">
-      {/* ── THUMBNAIL ── */}
-      <div className="relative w-full h-44 bg-slate-100 flex-shrink-0 overflow-hidden">
+      {/* ── THUMBNAIL 16:9 ── */}
+      <div className="relative w-full aspect-video bg-slate-100 flex-shrink-0 overflow-hidden">
         <ArticleThumb image={article.image} title={article.title} />
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 ${
+            article.status === 'draft' ? 'bg-amber-400 text-black' : 'bg-emerald-600 text-white'
+          }`}>
+            {article.status === 'draft' ? 'Borrador' : 'Publicado'}
+          </span>
           {article.category && (
             <span className="text-[8px] font-black uppercase tracking-widest bg-red-600 text-white px-2 py-0.5">
               {article.category}

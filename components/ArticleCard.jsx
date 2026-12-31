@@ -23,7 +23,7 @@ function ImpactBadge({ trending, featured }) {
         </span>
       )}
       {featured && !trending && (
-        <span className="bg-red-600 text-white text-[8px] font-black uppercase tracking-[0.2em] px-2 py-0.5">Destacado</span>
+        <span className="bg-red-600 text-white text-[8px] font-black uppercase tracking-[0.2em] px-2 py-0.5">Impacto</span>
       )}
     </div>
   );
@@ -61,8 +61,8 @@ export default function ArticleCard({ article, variant = 'medium', className = '
               src={article.image} 
               alt={article.imageAlt || article.title}
               category={article.category}
-              containerClassName="w-full aspect-[16/9] md:aspect-[21/9] bg-slate-50"
-              className="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-[1.02]"
+              containerClassName="w-full aspect-video bg-slate-100"
+              className="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.02]"
               width={1280}
             />
           </div>
