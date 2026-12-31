@@ -12,7 +12,7 @@ export default function NewArticlePage() {
   const [title, setTitle] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
-  const [category, setCategory] = useState('noticias');
+  const [category, setCategory] = useState('nacional');
   const [image, setImage] = useState('');
   const [imageAlt, setImageAlt] = useState('');
   const [author, setAuthor] = useState('');
