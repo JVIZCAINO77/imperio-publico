@@ -1,7 +1,6 @@
 
 import { NextResponse } from 'next/server';
 
-export const runtime = 'edge';
 // NOTA: NO usar force-dynamic — las imágenes ya tienen headers immutable (s-maxage=31536000).
 // El CDN las cachea permanentemente sin re-ejecutar esta función.
 
