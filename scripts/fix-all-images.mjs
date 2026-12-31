@@ -15,15 +15,19 @@
  * Uso: node scripts/fix-all-images.mjs
  */
 
+import 'dotenv/config';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
 // ── Config ──────────────────────────────────────────────────────────────────
-const SUPABASE_URL     = 'https://vprjbntwebhzjjcnlztc.supabase.co';
-const SUPABASE_KEY     = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwcmpibnR3ZWJoempqY25senRjIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NTA4OTMwNSwiZXhwIjoyMDkwNjY1MzA1fQ.zdwco4O57L2X2xzuj0H28plAxWqRF6vwYJIl9qGLhGM';
-const CLOUD_NAME       = 'dkkw77byz';
-const CLOUD_API_KEY    = '293867698721174';
-const CLOUD_API_SECRET = 'rAfhniOqMOXNHWCadSveV32zWl0';
+const SUPABASE_URL     = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_KEY     = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const CLOUD_NAME       = process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUD_API_KEY    = process.env.CLOUDINARY_API_KEY;
+const CLOUD_API_SECRET = process.env.CLOUDINARY_API_SECRET;
+if (!SUPABASE_URL || !SUPABASE_KEY || !CLOUD_NAME || !CLOUD_API_KEY || !CLOUD_API_SECRET) {
+  throw new Error('Faltan variables de entorno de Supabase o Cloudinary.');
+}
 
 // Dominios que bloquean hotlink → necesitan reemplazo
 const BLOCKED_DOMAINS = new Set([
