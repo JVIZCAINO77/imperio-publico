@@ -153,7 +153,7 @@ export default async function RootLayout({ children }) {
 
       <body className={`min-h-screen flex flex-col antialiased ${playfair.variable} ${inter.variable}`}>
         <Header activeCategories={activeCategories} />
-        <div className="min-h-screen pb-24 md:pb-0" style={{ paddingTop: '2px' }}>
+        <div className="min-h-screen pb-16 md:pb-0">
           {children}
         </div>
         <BackToTop />

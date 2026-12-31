@@ -133,7 +133,7 @@ export default async function HomePage() {
         {/* ══════════════════════════════════════════════════════════════════
             BLOQUE 1 — PORTADA PRINCIPAL (IZQ) + LO MÁS LEÍDO & ÚLTIMA HORA (DER)
         ══════════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-10 py-5 md:py-7 border-b border-[#E5E5E5]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-10 pt-5 pb-6 md:pt-1 md:pb-7 border-b border-[#E5E5E5]">
 
           {/* ── IZQUIERDA: ARTÍCULO PRINCIPAL 16:9 ── */}
           <div className="lg:border-r border-[#E5E5E5] lg:pr-10">
