@@ -6,9 +6,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CATEGORIES, SITE_CONFIG } from '@/lib/data';
 
-export default function MobileMenu({ isOpen, onClose, tickerItems = [] }) {
+export default function MobileMenu({ isOpen, onClose, tickerItems = [], activeCategories = [] }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
+  const activeSet = new Set(activeCategories);
+  const visibleCats = CATEGORIES.filter((cat) => {
+    if (cat.nav === false) return false;
+    return activeCategories.length > 0 ? activeSet.has(cat.slug) : true;
+  });
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -68,7 +73,7 @@ export default function MobileMenu({ isOpen, onClose, tickerItems = [] }) {
           <nav className="px-6 space-y-6">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-red-600 mb-8 border-b-2 border-red-600 inline-block italic">Navegación</p>
             <ul className="space-y-4">
-              {CATEGORIES.filter(cat => cat.nav !== false).map((cat) => (
+              {visibleCats.map((cat) => (
                 <li key={cat.slug}>
                   <Link 
                     href={`/categoria/${cat.slug}`} 

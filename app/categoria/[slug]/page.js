@@ -19,12 +19,14 @@ export async function generateMetadata({ params }) {
   const cat = getCategoryBySlug(slug);
   if (!cat) return { title: 'Categoría no encontrada' };
 
+  const articles = await getArticlesByCategory(slug, 1);
   const title = `${cat.label} — Imperio Público`;
   const description = `Últimas noticias de ${cat.label} en Imperio Público. Información veraz, análisis editorial y cobertura en tiempo real sobre ${cat.label.toLowerCase()} en República Dominicana y el mundo.`;
 
   return {
     title,
     description,
+    ...(articles.length === 0 ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `${SITE_CONFIG.url}/categoria/${slug}`,
     },
@@ -58,15 +60,16 @@ export default async function CategoryPage({ params }) {
   return (
     <main className="bg-white min-h-screen">
       
-      <div className="max-w-6xl mx-auto px-6 pt-0 pb-20">
-        {/* Cabecera de Categoría */}
-        <div className="border-b-4 border-black pt-8 pb-4 mb-8">
-          <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-none">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-8 pt-0 pb-14">
+        {/* Banda fina y discreta de Categoría */}
+        <div className="border-b border-gray-200 py-2 mb-5 flex items-center justify-between gap-2">
+          <h1 className="text-xs md:text-sm font-black uppercase tracking-[0.22em] text-[#bb1b21] flex items-center gap-2">
+            <span className="w-1.5 h-3.5 bg-[#bb1b21] inline-block" />
             {cat.label}
           </h1>
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 mt-2">
-            Últimas noticias · Imperio Público
-          </p>
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            Imperio Público
+          </span>
         </div>
 
         {heroArticles.length > 0 ? (
@@ -106,10 +109,8 @@ export default async function CategoryPage({ params }) {
              </div>
           </div>
         ) : (
-          <div className="h-96 flex flex-col items-center justify-center text-slate-400 font-black uppercase tracking-widest bg-gray-50 border border-dashed border-gray-200 p-10 text-center">
-             <span className="text-6xl mb-6 opacity-20">📰</span>
-             <p>Estamos preparando las mejores noticias de esta sección para ti.</p>
-             <p className="text-[10px] mt-4 opacity-50 tracking-[0.3em]">Vuelve pronto — Imperio Público</p>
+          <div className="py-10 text-center text-slate-500 border-b border-gray-100">
+            <p className="text-sm font-semibold">No hay publicaciones recientes en {cat.label} todavía.</p>
           </div>
         )}
       </div>

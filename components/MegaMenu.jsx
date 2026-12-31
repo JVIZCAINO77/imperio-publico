@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 
 /* ─── Data ────────────────────────────────────────────────────────────── */
 const REPUBLICA = [
-  { slug:'opinion',label:'Opinión'},{ slug:'gobierno',label:'Gobierno'},
-  { slug:'politica',label:'Política'},{ slug:'justicia',label:'Justicia'},
-  { slug:'congreso',label:'Congreso'},{ slug:'educacion',label:'Educación'},
-  { slug:'ciudad',label:'Ciudad'},{ slug:'migracion',label:'Migración'},
-  { slug:'provincias',label:'Provincias'},
+  { slug:'nacional',label:'Nacional'},
+  { slug:'politica',label:'Política'},{ slug:'policia',label:'Policía'},
+  { slug:'sucesos',label:'Sucesos'},{ slug:'economia',label:'Economía'},
 ];
 
 const POPULAR = [
@@ -20,14 +18,10 @@ const POPULAR = [
     icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> },
   { slug:'salud',         label:'Salud',
     icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> },
-  { slug:'vida',          label:'Vida',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg> },
   { slug:'cultura',       label:'Cultura',
     icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 21h18M9 21V7l3-4 3 4v14M3 21V11l6-4M21 21V11l-6-4"/></svg> },
-  { slug:'turismo',       label:'Turismo',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> },
-  { slug:'moda',          label:'Moda',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> },
+  { slug:'economia',      label:'Economía',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> },
 ];
 
 const INTERNACIONAL = [
@@ -45,14 +39,10 @@ const INTERNACIONAL = [
 ];
 
 const MULTIMEDIA = [
-  { href:'/categoria/tv', label:'Videos', desc:'Noticias en vídeo',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg> },
-  { href:'/categoria/cultura', label:'Galerías', desc:'Imágenes del día',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> },
-  { href:'/newsletter', label:'Podcasts', desc:'Escucha nuestros programas',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> },
-  { href:'/categoria/sucesos', label:'En Vivo', desc:'Transmisiones en directo',
-    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg> },
+  { href:'/newsletter', label:'Boletín Diario', desc:'Resumen gratuito en tu correo',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> },
+  { href:'/feed.xml', label:'RSS Oficial', desc:'Sindicación de noticias',
+    icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg> },
 ];
 
 /* ─── Sub-components ──────────────────────────────────────────────────── */
@@ -78,8 +68,10 @@ function ViewAllBtn({ href, label, onClose }) {
 }
 
 /* ─── Main component ──────────────────────────────────────────────────── */
-export default function MegaMenu({ isOpen, onClose }) {
+export default function MegaMenu({ isOpen, onClose, activeCategories = [] }) {
   const [trending, setTrending] = useState([]);
+  const activeSet = new Set(activeCategories);
+  const isActive = (slug) => (activeCategories.length > 0 ? activeSet.has(slug) : true);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -125,11 +117,11 @@ export default function MegaMenu({ isOpen, onClose }) {
             {/* Quick-access cards */}
             <div style={{display:'flex',flexDirection:'column',gap:'10px',marginBottom:'24px'}}>
               {[
-                { href:'/categoria/nacional',   color:'#C40010', title:'ÚLTIMO MINUTO',  desc:'Las noticias al instante',
+                { href:'/categoria/nacional',   color:'#C40010', title:'NACIONAL',       desc:'Actualidad en República Dominicana',
                   icon:<svg viewBox="0 0 24 24" fill="currentColor" style={{width:18,height:18}}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 5h-2v6l5.25 3.15.75-1.23-4-2.42V7z"/></svg> },
-                { href:'/categoria/tendencias', color:'#d97706', title:'DESTACADAS',     desc:'Lo más relevante del día',
+                { href:'/categoria/internacional', color:'#d97706', title:'INTERNACIONAL', desc:'Cobertura global',
                   icon:<svg viewBox="0 0 24 24" fill="currentColor" style={{width:18,height:18}}><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> },
-                { href:'/categoria/opinion',    color:'#7c3aed', title:'EXCLUSIVAS',     desc:'Investigaciones y reportajes',
+                { href:'/categoria/politica',   color:'#111111', title:'POLÍTICA',       desc:'Análisis y poder público',
                   icon:<svg viewBox="0 0 24 24" fill="currentColor" style={{width:18,height:18}}><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93-2.67-1.14-5-4.43-5-7.93V7.18L12 5z"/></svg> },
               ].map(q => (
                 <Link key={q.href} href={q.href} onClick={onClose} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 14px',borderRadius:'10px',border:'1px solid #F0F0F0',background:'#FAFAFA',textDecoration:'none',transition:'all 0.18s ease'}}
@@ -151,7 +143,7 @@ export default function MegaMenu({ isOpen, onClose }) {
             <div style={{borderTop:'1px solid #F0F0F0',paddingTop:16}}>
               <span style={{fontSize:'10px',fontWeight:900,letterSpacing:'0.25em',color:'#C40010',textTransform:'uppercase',display:'block',marginBottom:10}}>República</span>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px 12px'}}>
-                {REPUBLICA.map(i => (
+                {REPUBLICA.filter(i => isActive(i.slug)).map(i => (
                   <Link key={i.slug} href={`/categoria/${i.slug}`} onClick={onClose}
                     style={{fontSize:'13px',color:'#555',textDecoration:'none',padding:'3px 0',transition:'color 0.15s'}}
                     className="hover:text-red-600"
@@ -165,7 +157,7 @@ export default function MegaMenu({ isOpen, onClose }) {
           <div>
             <SectionLabel>Categorías Populares</SectionLabel>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
-              {POPULAR.map(cat => (
+              {POPULAR.filter(cat => isActive(cat.slug)).map(cat => (
                 <Link key={cat.slug} href={`/categoria/${cat.slug}`} onClick={onClose}
                   style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8,padding:'14px 10px',borderRadius:'10px',border:'1px solid #F0F0F0',background:'#FAFAFA',textDecoration:'none',transition:'all 0.18s ease',textAlign:'center'}}
                   className="hover:border-red-200 hover:bg-red-50 hover:shadow-sm group"
@@ -216,22 +208,18 @@ export default function MegaMenu({ isOpen, onClose }) {
                   style={{display:'flex',alignItems:'flex-start',gap:12,padding:'8px',borderRadius:8,textDecoration:'none',transition:'background 0.15s'}}
                   className="hover:bg-gray-50 group"
                 >
-                  <span style={{fontSize:'26px',fontWeight:900,color:'#EEE',lineHeight:1,flexShrink:0,width:30,textAlign:'right',fontFamily:'Georgia,serif'}}>{String(i+1).padStart(2,'0')}</span>
+                  <span style={{fontSize:'24px',fontWeight:900,color:'#DDD',lineHeight:1,flexShrink:0,width:30,textAlign:'right',fontFamily:'Georgia,serif'}}>{String(i+1).padStart(2,'0')}</span>
                   <p style={{flex:1,fontSize:'12.5px',fontWeight:600,color:'#333',lineHeight:1.4,margin:0}} className="group-hover:text-red-600 transition-colors line-clamp-2">{art.title}</p>
-                  {art.image_url && (
+                  {art.image && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={art.image_url} alt="" style={{width:48,height:40,objectFit:'cover',borderRadius:6,flexShrink:0}}/>
+                    <img src={art.image} alt="" style={{width:56,height:32,objectFit:'cover',borderRadius:4,flexShrink:0}}/>
                   )}
                 </Link>
-              )) : Array.from({length:4},(_,i)=>(
-                <div key={i} style={{display:'flex',gap:12,padding:8}}>
-                  <div style={{width:30,height:16,background:'#F3F4F6',borderRadius:4}}/>
-                  <div style={{flex:1,height:32,background:'#F3F4F6',borderRadius:4}}/>
-                  <div style={{width:48,height:40,background:'#F3F4F6',borderRadius:6}}/>
-                </div>
-              ))}
+              )) : (
+                <p style={{fontSize:'12px',color:'#888',margin:0}}>Explora las secciones para ver las noticias recientes.</p>
+              )}
             </div>
-            <ViewAllBtn href="/categoria/tendencias" label="Ver todas las tendencias" onClose={onClose}/>
+            <ViewAllBtn href="/categoria/politica" label="Ver más noticias" onClose={onClose}/>
           </div>
         </div>
 

@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { SITE_CONFIG, CATEGORIES } from '@/lib/data';
 
-export default function Footer() {
+export default function Footer({ activeCategories = [] }) {
+  const activeSet = new Set(activeCategories);
+  const visibleCats = CATEGORIES.filter((cat) => {
+    if (cat.nav !== true) return false;
+    return activeCategories.length > 0 ? activeSet.has(cat.slug) : true;
+  });
   return (
     <footer className="mt-0 border-0">
       <div className="bg-black text-white pt-20 pb-20">
@@ -31,6 +36,11 @@ export default function Footer() {
                 <p>Medio Digital Imperio Público.</p>
                 <p>Santo Domingo, R.D.</p>
                 <p>Tel: (829) 637-1008</p>
+                <p className="normal-case tracking-normal text-white/90">
+                  <a href="mailto:imperiopublico@gmail.com" className="hover:text-red-500 transition-colors">
+                    imperiopublico@gmail.com
+                  </a>
+                </p>
               </div>
 
               <div className="w-16 h-px bg-white/10 my-6"></div> {/* Línea Divisora */}
@@ -72,7 +82,7 @@ export default function Footer() {
               </div>
               <ul className="space-y-4">
                 <li key="inicio"><Link href="/" className="text-[12px] font-bold text-white/80 hover:text-red-600 transition-colors">Inicio</Link></li>
-                {CATEGORIES.filter(cat => cat.slug !== 'noticias').slice(0, 7).map(cat => (
+                {visibleCats.slice(0, 5).map(cat => (
                   <li key={cat.slug}>
                     <Link href={`/categoria/${cat.slug}`} className="text-[12px] font-bold text-white/70 hover:text-red-600 transition-colors">
                       {cat.label}
@@ -81,13 +91,14 @@ export default function Footer() {
                 ))}
               </ul>
               <ul className="space-y-4 pt-0">
-                {CATEGORIES.filter(cat => cat.slug !== 'noticias').slice(7, 14).map(cat => (
+                {visibleCats.slice(5, 10).map(cat => (
                   <li key={cat.slug}>
                     <Link href={`/categoria/${cat.slug}`} className="text-[12px] font-bold text-white/70 hover:text-red-600 transition-colors">
                       {cat.label}
                     </Link>
                   </li>
                 ))}
+                <li key="newsletter"><Link href="/newsletter" className="text-[12px] font-bold text-red-500 hover:text-red-400 transition-colors">Boletín Diario</Link></li>
                 <li key="sitemap"><Link href="/sitemap.xml" className="text-[12px] font-bold text-white/70 hover:text-red-600 transition-colors">Sitemap</Link></li>
               </ul>
             </div>

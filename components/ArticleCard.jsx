@@ -1,6 +1,7 @@
 'use client';
 // components/ArticleCard.jsx — Tarjeta de artículo editorial premium
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import PremiumImage from './PremiumImage';
 import { getCategoryBySlug, formatDate } from '@/lib/data';
 
@@ -13,13 +14,23 @@ import { getCategoryBySlug, formatDate } from '@/lib/data';
  */
 
 // Declarado FUERA del componente padre para evitar recréación en cada render
-function ImpactBadge({ trending, featured }) {
-  if (!trending && !featured) return null;
+function ImpactBadge({ trending, featured, publishedAt }) {
+  const [isRecent, setIsRecent] = useState(false);
+
+  useEffect(() => {
+    if (!publishedAt) return;
+    const t = setTimeout(() => {
+      setIsRecent(Date.now() - new Date(publishedAt).getTime() < 48 * 60 * 60 * 1000);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [publishedAt]);
+
+  if ((!trending && !featured) || !isRecent) return null;
   return (
-    <div className="absolute top-4 left-4 z-20 flex flex-col gap-1">
+    <div className="absolute top-3 left-3 z-20 flex flex-col gap-1">
       {trending && (
-        <span className="bg-black text-white text-[8px] font-black uppercase tracking-[0.2em] px-2 py-0.5 flex items-center gap-1 animate-pulse">
-          <span className="w-1 h-1 bg-red-600 rounded-full"></span> Tendencia
+        <span className="bg-black text-white text-[8px] font-black uppercase tracking-[0.2em] px-2 py-0.5 flex items-center gap-1">
+          <span className="w-1 h-1 bg-red-600 rounded-full animate-pulse"></span> Tendencia
         </span>
       )}
       {featured && !trending && (
@@ -48,34 +59,34 @@ export default function ArticleCard({ article, variant = 'medium', className = '
   if (variant === 'hero') {
     return (
       <Link href={`/articulo/${article.slug}`} className={`group block overflow-hidden ${className}`}>
-        <article className="relative transition-all duration-500 hover:translate-y-[-4px]">
-          <header className="mb-4">
-            <h2 className="editorial-title text-3xl md:text-5xl lg:text-7xl group-hover:text-red-700 transition-colors">
+        <article className="relative transition-all duration-300">
+          <header className="mb-3">
+            <h2 className="editorial-title text-2xl sm:text-3xl md:text-[2.25rem] leading-[1.12] line-clamp-2 group-hover:text-red-700 transition-colors">
                {safeTitle}
              </h2>
           </header>
 
-          <div className="relative overflow-hidden rounded-2xl shadow-2xl mb-6">
-            <ImpactBadge trending={article.trending} featured={article.featured} />
+          <div className="relative overflow-hidden rounded-xl shadow-md mb-4">
+            <ImpactBadge trending={article.trending} featured={article.featured} publishedAt={article.publishedAt} />
             <PremiumImage 
               src={article.image} 
               alt={article.imageAlt || article.title}
               category={article.category}
               containerClassName="w-full aspect-video bg-slate-100"
-              className="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.02]"
+              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
               width={1280}
             />
           </div>
 
           <div className="max-w-4xl">
             {safeExcerpt && (
-              <p className="text-xl md:text-2xl font-serif text-slate-800 line-clamp-3 mb-6 leading-relaxed">
+              <p className="text-base md:text-lg font-serif text-slate-700 line-clamp-2 mb-3 leading-relaxed">
                  {safeExcerpt}
                </p>
             )}
-            <div className="flex items-center gap-4">
-               <span className="metadata-text !text-[10px] !font-black !text-black">{article.author}</span>
-               <span className="w-10 h-px bg-slate-200"></span>
+            <div className="flex items-center gap-3">
+               <span className="metadata-text !text-[10px] !font-black !text-black">Por {article.author || 'Redacción'}</span>
+               <span className="w-6 h-px bg-slate-200"></span>
                <span className="metadata-text !text-[10px] !italic text-slate-400">{formattedDate}</span>
             </div>
           </div>
@@ -89,13 +100,13 @@ export default function ArticleCard({ article, variant = 'medium', className = '
       <Link href={`/articulo/${article.slug}`} className={`group block border-b border-gray-100 pb-8 h-full transition-all hover:border-red-100 ${className}`}>
         <article className="h-full flex flex-col">
           <div className="relative overflow-hidden rounded-xl shadow-lg mb-5">
-            <ImpactBadge trending={article.trending} featured={article.featured} />
+            <ImpactBadge trending={article.trending} featured={article.featured} publishedAt={article.publishedAt} />
             <PremiumImage 
               src={article.image} 
               alt={article.imageAlt || article.title}
               category={article.category}
-              containerClassName="aspect-[4/3] bg-slate-50"
-              className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+              containerClassName="aspect-video bg-slate-100"
+              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
               width={600}
             />
           </div>
@@ -156,13 +167,13 @@ export default function ArticleCard({ article, variant = 'medium', className = '
       <Link href={`/articulo/${article.slug}`} className={`group block overflow-hidden bg-white border border-slate-100 rounded-3xl shadow-sm hover:shadow-xl transition-all ${className}`}>
         <article className="grid grid-cols-1 md:grid-cols-2">
            <div className="relative overflow-hidden">
-             <ImpactBadge trending={article.trending} featured={article.featured} />
+             <ImpactBadge trending={article.trending} featured={article.featured} publishedAt={article.publishedAt} />
              <PremiumImage 
                src={article.image} 
                alt={article.imageAlt || article.title}
                category={article.category}
-                               containerClassName="aspect-[16/10] md:max-h-[500px] md:h-full bg-slate-50"
-               className="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-[1.02]"
+               containerClassName="aspect-video md:h-full bg-slate-100"
+               className="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.02]"
                width={800}
              />
            </div>

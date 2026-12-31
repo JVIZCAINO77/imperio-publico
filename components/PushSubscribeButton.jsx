@@ -19,10 +19,10 @@ export default function PushSubscribeButton() {
   });
   const [showBanner, setShowBanner] = useState(false);
 
-  // Mostrar banner después de 15s solo si el estado es 'idle'
+  // Mostrar banner después de 45s solo si el estado es 'idle' (sin interrumpir al entrar)
   useEffect(() => {
     if (state !== 'idle') return;
-    const timer = setTimeout(() => setShowBanner(true), 15000);
+    const timer = setTimeout(() => setShowBanner(true), 45000);
     return () => clearTimeout(timer);
   }, [state]);
 

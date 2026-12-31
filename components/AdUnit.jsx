@@ -75,9 +75,9 @@ export default function AdUnit({ slot, format = 'rectangle', className = '' }) {
   }
 
   // ── EN PRODUCCIÓN: AdSense controla su propio tamaño ────────────────────
-  // El wrapper arranca visible; se colapsa en useEffect si el slot queda vacío.
+  // Arranca sin altura reservada para evitar saltos o huecos blancos cuando no hay anuncio.
   return (
-    <div ref={wrapperRef} className={`ad-unit-wrapper ${className}`}>
+    <div ref={wrapperRef} className={`ad-unit-wrapper ${className}`} style={{ minHeight: 0 }}>
       <ins
         ref={insRef}
         className="adsbygoogle"

@@ -1,306 +1,318 @@
-// app/page.js — Portada Imperio Público — Diseño Premium Editorial NYT/Bloomberg
+// app/page.js — Portada Imperio Público — Diseño Editorial (NYT / CNN / USA Today)
 import Link from 'next/link';
-import { getDailyTopArticles, getLatestArticles } from '@/lib/serverData';
-import { SITE_CONFIG, formatDate, calculateReadingTime } from '@/lib/data';
+import {
+  getDailyTopArticles,
+  getLatestArticles,
+  getMostReadArticles,
+  getArticlesByCategory,
+} from '@/lib/serverData';
+import { SITE_CONFIG, formatDate, getCategoryBySlug } from '@/lib/data';
 import PremiumImage from '@/components/PremiumImage';
 import AdUnit from '@/components/AdUnit';
-import ArticleCarousel from '@/components/ArticleCarousel';
 
-// ISR de respaldo: 1 hora — el bot y el panel admin purgan la portada bajo demanda con revalidatePath('/')
 export const revalidate = 3600;
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-function timeAgo(dateStr) {
-  if (!dateStr) return '';
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1)  return 'Ahora mismo';
-  if (mins < 60) return `Hace ${mins} min`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24)  return `Hace ${hrs} hora${hrs !== 1 ? 's' : ''}`;
-  const days = Math.floor(hrs / 24);
-  return `Hace ${days} día${days !== 1 ? 's' : ''}`;
-}
 
 function toTime(dateStr) {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+  return new Date(dateStr).toLocaleTimeString('es-DO', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Santo_Domingo',
+  });
+}
+
+function isTodayRD(dateStr) {
+  if (!dateStr) return false;
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Santo_Domingo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return fmt.format(new Date(dateStr)) === fmt.format(new Date());
 }
 
 function CategoryBadge({ category, className = '' }) {
+  const cat = getCategoryBySlug(category);
+  const label = cat?.label || (category === 'noticias' ? 'Nacional' : category || 'Nacional');
   return (
-    <span className={`inline-block text-[0.55rem] font-bold uppercase tracking-[0.25em] text-[#C8102E] ${className}`}>
-      {category === 'noticias' ? 'Nacional' : category}
+    <span className={`inline-block text-[0.625rem] font-black uppercase tracking-[0.18em] text-[#C8102E] ${className}`}>
+      {label}
     </span>
   );
 }
 
+const HOME_SECTIONS = [
+  { slug: 'politica', label: 'Política' },
+  { slug: 'policia', label: 'Policía' },
+  { slug: 'deportes', label: 'Deportes' },
+  { slug: 'economia', label: 'Economía' },
+  { slug: 'internacional', label: 'Internacional' },
+];
 
 export default async function HomePage() {
-  const [dailyTop, latest] = await Promise.all([
+  const [
+    dailyTop,
+    latest,
+    mostRead,
+    politica,
+    policia,
+    deportes,
+    economia,
+    internacional,
+  ] = await Promise.all([
     getDailyTopArticles(20, 6),
     getLatestArticles(30),
+    getMostReadArticles(5),
+    getArticlesByCategory('politica', 6),
+    getArticlesByCategory('policia', 6),
+    getArticlesByCategory('deportes', 6),
+    getArticlesByCategory('economia', 6),
+    getArticlesByCategory('internacional', 6),
   ]);
 
-  const clean = (str) => typeof str === 'string' ? str.replace(/#+\s*/g, '').trim() : str;
+  const clean = (str) => (typeof str === 'string' ? str.replace(/#+\s*/g, '').trim() : str);
   const sanitize = (art) => ({ ...art, title: clean(art.title), excerpt: clean(art.excerpt) });
 
-  const cleanedTop    = dailyTop.map(sanitize);
+  const cleanedTop = dailyTop.map(sanitize);
   const cleanedLatest = latest.map(sanitize);
+  const cleanedMostRead = (mostRead.length > 0 ? mostRead : cleanedLatest.slice(1, 6)).map(sanitize);
 
   const pool = cleanedTop.length >= 15
     ? cleanedTop
-    : [...cleanedTop, ...cleanedLatest].filter((a, i, arr) => arr.findIndex(x => x.id === a.id) === i);
+    : [...cleanedTop, ...cleanedLatest].filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i);
 
-  const enDesarrollo = [...cleanedLatest]
-    .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
-    .slice(0, 6);
+  const hero = pool[0] || null;
+  const usedIds = new Set(hero ? [hero.id] : []);
+
+  // "Última Hora" / "En Desarrollo": solo notas publicadas HOY en hora RD
+  const todayUpdates = cleanedLatest.filter((a) => isTodayRD(a.publishedAt) && !usedIds.has(a.id)).slice(0, 5);
+
+  // Deduplicar entre bloques de sección
+  const sectionRaw = {
+    politica: politica.map(sanitize),
+    policia: policia.map(sanitize),
+    deportes: deportes.map(sanitize),
+    economia: economia.map(sanitize),
+    internacional: internacional.map(sanitize),
+  };
+
+  const sectionData = {};
+  for (const { slug } of HOME_SECTIONS) {
+    const uniqueItems = [];
+    for (const art of sectionRaw[slug]) {
+      if (!usedIds.has(art.id)) {
+        usedIds.add(art.id);
+        uniqueItems.push(art);
+        if (uniqueItems.length >= 4) break;
+      }
+    }
+    sectionData[slug] = uniqueItems;
+  }
 
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": SITE_CONFIG.name,
-    "url": SITE_CONFIG.url,
-    "logo": `${SITE_CONFIG.url}${SITE_CONFIG.logo}`,
-    "sameAs": [SITE_CONFIG.social.facebook, SITE_CONFIG.social.instagram, SITE_CONFIG.social.twitter, SITE_CONFIG.social.youtube],
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    logo: `${SITE_CONFIG.url}${SITE_CONFIG.logo}`,
+    sameAs: [
+      SITE_CONFIG.social.facebook,
+      SITE_CONFIG.social.instagram,
+      SITE_CONFIG.social.twitter,
+      SITE_CONFIG.social.youtube,
+    ],
   };
 
   return (
     <div className="bg-white text-[#111111]" style={{ fontFamily: 'var(--font-sans, Inter, sans-serif)' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* ── AD BANNER TOP ──────────────────────────────────────────────────── */}
-      <AdUnit format="leaderboard" slot="home_top" className="mx-auto block text-center" />
-
-      <main aria-label="Portada" className="max-w-[1280px] mx-auto px-5 md:px-8 lg:px-10">
+      <main aria-label="Portada" className="max-w-[1280px] mx-auto px-4 md:px-8">
 
         {/* ══════════════════════════════════════════════════════════════════
-            BLOQUE 1 — HERO + LO MÁS LEÍDO
+            BLOQUE 1 — PORTADA PRINCIPAL (IZQ) + LO MÁS LEÍDO & ÚLTIMA HORA (DER)
         ══════════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12 py-10 border-b border-[#E5E5E5]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 lg:gap-10 py-5 md:py-7 border-b border-[#E5E5E5]">
 
-          {/* ── LEFT: ARTÍCULO PRINCIPAL ── */}
-          <div className="lg:border-r border-[#E5E5E5] lg:pr-12">
-            {pool[0] && (
-              <Link href={`/articulo/${pool[0].slug}`} className="group block">
-                {/* Siempre mostrar imagen — PremiumImage usa fallback de categoría si image es null */}
-                <div className="relative overflow-hidden mb-6 shadow-[0_4px_24px_rgba(0,0,0,0.10)]">
+          {/* ── IZQUIERDA: ARTÍCULO PRINCIPAL 16:9 ── */}
+          <div className="lg:border-r border-[#E5E5E5] lg:pr-10">
+            {hero && (
+              <Link href={`/articulo/${hero.slug}`} className="group block">
+                <div className="relative overflow-hidden mb-4 rounded-lg shadow-sm bg-slate-100">
                   <PremiumImage
-                    src={pool[0].image}
-                    alt={pool[0].title}
-                    category={pool[0].category}
+                    src={hero.image}
+                    alt={hero.title}
+                    category={hero.category}
                     containerClassName="w-full aspect-video"
                     className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.015]"
                     priority={true}
                     width={1200}
                   />
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-[#C8102E] text-white text-[0.5rem] font-bold uppercase tracking-[0.3em] px-3 py-1.5">
-                      {pool[0].category === 'noticias' ? 'Nacional' : pool[0].category}
+                  <div className="absolute top-3 left-3">
+                    <span className="bg-[#C8102E] text-white text-[10px] font-black uppercase tracking-[0.2em] px-2.5 py-1">
+                      {getCategoryBySlug(hero.category)?.label || (hero.category === 'noticias' ? 'Nacional' : hero.category)}
                     </span>
                   </div>
                 </div>
 
-                <h1
-                  className="editorial-title text-[2.6rem] md:text-[3.2rem] lg:text-[3.6rem] leading-[1.08] tracking-[-0.02em] text-[#111111] mb-5 group-hover:text-[#C8102E] transition-colors duration-300"
-                >
-                  {pool[0].title || 'Información en Desarrollo'}
+                <h1 className="editorial-title text-[1.6rem] sm:text-[1.95rem] md:text-[2.25rem] leading-[1.12] tracking-[-0.02em] text-[#111111] mb-2.5 group-hover:text-[#C8102E] transition-colors line-clamp-2">
+                  {hero.title || 'Información en Desarrollo'}
                 </h1>
 
-                {pool[0].excerpt && (
-                  <p className="text-[1.05rem] leading-[1.75] text-[#444444] mb-6 font-serif max-w-[680px]">
-                    {pool[0].excerpt}
+                {hero.excerpt && (
+                  <p className="text-[0.95rem] md:text-[1.05rem] leading-[1.55] text-[#444444] mb-3.5 font-serif line-clamp-2 max-w-[700px]">
+                    {hero.excerpt}
                   </p>
                 )}
 
-                <div className="flex items-center gap-3 pt-5 border-t border-[#E5E5E5] text-[0.6rem] text-[#888888] font-semibold uppercase tracking-[0.2em]">
-                  <span>Por {pool[0].author || 'Redacción'}</span>
-                  <span className="text-[#E5E5E5]">|</span>
-                  <span>{formatDate(pool[0].publishedAt)}</span>
+                <div className="flex items-center gap-2.5 pt-3 border-t border-[#E5E5E5] text-[11px] text-[#666666] font-semibold">
+                  <span className="text-[#111111] font-bold">Por {hero.author || 'Redacción Imperio Público'}</span>
+                  <span className="text-[#D4D4D4]">•</span>
+                  <span>{formatDate(hero.publishedAt)}</span>
+                  <span className="text-[#D4D4D4]">•</span>
+                  <span>{toTime(hero.publishedAt)}</span>
                 </div>
               </Link>
             )}
           </div>
 
-          {/* ── RIGHT: LO MÁS LEÍDO 01–05 ── */}
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between pb-3 mb-5 border-b-[2px] border-[#111111]">
-              <span className="text-[0.6rem] font-black uppercase tracking-[0.35em] text-[#111111]">Lo más leído</span>
-              <Link href="/buscar?q=popular" className="text-[0.5rem] font-bold uppercase tracking-[0.2em] text-[#C8102E] hover:underline transition-all">
-                Ver todo →
-              </Link>
-            </div>
+          {/* ── DERECHA: LO MÁS LEÍDO (1–5) + ÚLTIMA HORA (solo hoy) ── */}
+          <aside className="flex flex-col gap-7">
+            <div>
+              <div className="flex items-center justify-between pb-2 mb-3.5 border-b-2 border-[#111111]">
+                <span className="text-[11px] font-black uppercase tracking-[0.25em] text-[#111111]">Lo más leído</span>
+                <Link href="/buscar?q=noticias" className="text-[10px] font-bold uppercase tracking-wider text-[#C8102E] hover:underline">
+                  Ver todo →
+                </Link>
+              </div>
 
-            <div className="flex flex-col divide-y divide-[#E5E5E5]">
-              {pool.slice(1, 6).map((art) => (
-                <Link key={art.id} href={`/articulo/${art.slug}`} className="group flex items-start gap-4 py-4 first:pt-0 last:pb-0 hover:bg-[#FAFAFA] transition-colors -mx-2 px-2 rounded-sm">
-
-                  {/* Texto */}
-                  <div className="flex-1 min-w-0">
-                    <CategoryBadge category={art.category} className="mb-1 block" />
-                    <h2 className="text-[0.8rem] font-bold leading-snug tracking-tight text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-3">
-                      {art.title}
-                    </h2>
-                    <span className="text-[0.5rem] text-[#AAAAAA] font-semibold uppercase tracking-widest mt-1.5 block">
-                      {formatDate(art.publishedAt)}
+              <div className="flex flex-col divide-y divide-[#E5E5E5]">
+                {cleanedMostRead.slice(0, 5).map((art, idx) => (
+                  <Link
+                    key={art.id}
+                    href={`/articulo/${art.slug}`}
+                    className="group flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:bg-[#FAFAFA] transition-colors -mx-2 px-2 rounded-sm"
+                  >
+                    <span className="text-base font-black text-[#C8102E] font-serif tabular-nums leading-none mt-0.5 w-4 shrink-0">
+                      {idx + 1}
                     </span>
-                  </div>
 
-                  {/* Thumbnail */}
-                  {art.image && (
-                    <div className="w-[64px] h-[48px] flex-shrink-0 overflow-hidden rounded-sm shadow-sm">
+                    <div className="flex-1 min-w-0">
+                      <CategoryBadge category={art.category} className="mb-0.5 block" />
+                      <h2 className="text-[0.85rem] font-bold leading-snug tracking-tight text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-2">
+                        {art.title}
+                      </h2>
+                      <span className="text-[10px] text-[#888888] font-medium mt-1 block">
+                        {formatDate(art.publishedAt)}
+                      </span>
+                    </div>
+
+                    <div className="w-20 aspect-video flex-shrink-0 overflow-hidden rounded-sm bg-slate-100 shadow-sm">
                       <PremiumImage
                         src={art.image}
                         alt={art.title}
                         category={art.category}
                         containerClassName="w-full h-full"
-                        className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500"
-                        width={120}
+                        className="w-full h-full object-cover object-center transition-transform group-hover:scale-105 duration-500"
+                        width={160}
                       />
-                    </div>
-                  )}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ── AD BANNER MID ─────────────────────────────────────────────── */}
-        <AdUnit format="leaderboard" slot="home_mid" className="mx-auto block text-center" />
-
-        {/* ══════════════════════════════════════════════════════════════════
-            BLOQUE 2 — NOTICIAS DESTACADAS (izq) + EN DESARROLLO (der)
-        ══════════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12 py-10 border-b border-[#E5E5E5]">
-
-          {/* ── NOTICIAS DESTACADAS — Carousel ── */}
-          <div className="lg:border-r border-[#E5E5E5] lg:pr-12">
-            <div className="flex items-center gap-3 pb-3 mb-7 border-b-[2px] border-[#111111]">
-              <span className="text-[0.6rem] font-black uppercase tracking-[0.35em]">🔥 Noticias Destacadas</span>
-            </div>
-            <ArticleCarousel articles={pool.slice(6, 13)} visibleCount={3} />
-          </div>
-
-          {/* ── EN DESARROLLO — Timeline ── */}
-          <div>
-            <div className="flex items-center gap-2 pb-3 mb-5 border-b-[2px] border-[#111111]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 bg-[#C8102E] rounded-full animate-pulse" />
-                <span className="text-[0.6rem] font-black uppercase tracking-[0.35em]">En Desarrollo</span>
-              </span>
-            </div>
-
-            <div className="relative">
-              {/* Línea vertical */}
-              <div className="absolute left-[42px] top-0 bottom-0 w-px bg-[#E5E5E5]" />
-
-              <div className="space-y-0">
-                {enDesarrollo.map((art, idx) => (
-                  <Link key={art.id} href={`/articulo/${art.slug}`} className="group flex gap-4 items-start py-4 border-b border-[#F0F0F0] last:border-0 hover:bg-[#FAFAFA] -mx-2 px-2 rounded-sm transition-colors">
-                    {/* Hora */}
-                    <div className="w-10 shrink-0 text-right">
-                      <span className="text-[0.5rem] font-black text-[#C8102E] tabular-nums block mt-0.5">
-                        {toTime(art.publishedAt)}
-                      </span>
-                    </div>
-                    {/* Dot */}
-                    <div className="shrink-0 w-2 h-2 rounded-full bg-[#C8102E] mt-1.5 relative z-10 ring-2 ring-white" />
-                    {/* Título */}
-                    <div className="flex-1 min-w-0">
-                      <CategoryBadge category={art.category} className="mb-0.5 block" />
-                      <h3 className="text-[0.78rem] font-bold leading-snug group-hover:text-[#C8102E] transition-colors line-clamp-2 text-[#111111]">
-                        {art.title}
-                      </h3>
                     </div>
                   </Link>
                 ))}
               </div>
             </div>
 
-            <Link href="/categoria/internacional" className="mt-5 flex items-center gap-1 text-[0.5rem] font-bold uppercase tracking-[0.2em] text-[#C8102E] hover:underline transition-all">
-              Ver más actualizaciones →
-            </Link>
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════════════════════════════════
-            BLOQUE 3 — LO MÁS LEÍDO HOY (5 cards horizontales)
-        ══════════════════════════════════════════════════════════════════ */}
-        <div className="py-10 border-b border-[#E5E5E5]">
-          <div className="flex items-center gap-3 pb-3 mb-8 border-b-[2px] border-[#111111]">
-            <span className="w-2.5 h-2.5 bg-[#C8102E] rounded-full" />
-            <span className="text-[0.6rem] font-black uppercase tracking-[0.35em]">Lo más leído hoy</span>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {/* Fix O-3: slice(1,6) evita repetir pool[0] que ya es el artículo hero */}
-            {pool.slice(1, 6).map((art, idx) => (
-              <Link key={art.id} href={`/articulo/${art.slug}`} className="group block">
-                <div className="relative mb-3 overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.08)] rounded-sm">
-                  <PremiumImage
-                    src={art.image}
-                    alt={art.title}
-                    category={art.category}
-                    containerClassName="aspect-[16/10] w-full"
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
-                    width={380}
-                  />
+            {todayUpdates.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 pb-2 mb-3 border-b-2 border-[#111111]">
+                  <span className="w-2 h-2 bg-[#C8102E] rounded-full animate-pulse" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.25em]">Última Hora · Hoy</span>
                 </div>
-                <CategoryBadge category={art.category} className="mb-1.5 block" />
-                <h3 className="text-[0.8rem] font-bold leading-snug tracking-tight text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-3 mb-1.5">
-                  {art.title}
-                </h3>
-                <span className="text-[0.47rem] text-[#AAAAAA] font-semibold uppercase tracking-widest">{formatDate(art.publishedAt)}</span>
-              </Link>
-            ))}
-          </div>
+
+                <div className="relative">
+                  <div className="absolute left-[46px] top-0 bottom-0 w-px bg-[#E5E5E5]" />
+                  <div>
+                    {todayUpdates.map((art) => (
+                      <Link
+                        key={art.id}
+                        href={`/articulo/${art.slug}`}
+                        className="group flex gap-3 items-start py-2.5 border-b border-[#F0F0F0] last:border-0 hover:bg-[#FAFAFA] -mx-2 px-2 rounded-sm transition-colors"
+                      >
+                        <div className="w-11 shrink-0 text-right">
+                          <span className="text-[10px] font-black text-[#C8102E] tabular-nums block mt-0.5">
+                            {toTime(art.publishedAt)}
+                          </span>
+                        </div>
+                        <div className="shrink-0 w-2 h-2 rounded-full bg-[#C8102E] mt-1.5 relative z-10 ring-2 ring-white" />
+                        <div className="flex-1 min-w-0">
+                          <CategoryBadge category={art.category} className="mb-0.5 block" />
+                          <h3 className="text-[0.8rem] font-bold leading-snug group-hover:text-[#C8102E] transition-colors line-clamp-2 text-[#111111]">
+                            {art.title}
+                          </h3>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </aside>
         </div>
 
+        {/* ── AD BANNER (debajo de la noticia principal, colapsa si no hay anuncio) ── */}
+        <AdUnit format="leaderboard" slot="home_top" className="mx-auto block text-center my-4" />
+
         {/* ══════════════════════════════════════════════════════════════════
-            BLOQUE 4 — MÁS NOTICIAS (3 cols) + AD 300×600
+            BLOQUE 2 — SECCIONES EDITORIALES (solo secciones con noticias)
         ══════════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12 py-10">
+        <div className="divide-y divide-[#E5E5E5]">
+          {HOME_SECTIONS.map(({ slug, label }) => {
+            const items = sectionData[slug] || [];
+            if (items.length === 0) return null;
+            return (
+              <section key={slug} className="py-7">
+                <div className="flex items-center justify-between pb-2 mb-5 border-b-2 border-[#111111]">
+                  <h2 className="text-sm font-black uppercase tracking-[0.2em] text-[#111111] flex items-center gap-2">
+                    <span className="w-1.5 h-4 bg-[#C8102E] inline-block" />
+                    {label}
+                  </h2>
+                  <Link
+                    href={`/categoria/${slug}`}
+                    className="text-[11px] font-bold uppercase tracking-wider text-[#C8102E] hover:underline"
+                  >
+                    Ver más →
+                  </Link>
+                </div>
 
-          {/* Grid artículos */}
-          <div>
-            <div className="flex items-center gap-2 pb-3 mb-8 border-b-[2px] border-[#111111]">
-              <span className="w-2 h-2 bg-[#C8102E] rounded-full" />
-              <span className="text-[0.6rem] font-black uppercase tracking-[0.35em]">Más Noticias</span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {pool.slice(13, 19).map((art) => (
-                <Link key={art.id} href={`/articulo/${art.slug}`} className="group block border-b border-[#E5E5E5] pb-7">
-                  {/* Siempre mostrar imagen — PremiumImage usa fallback de categoría si image es null */}
-                  <div className="overflow-hidden mb-4 shadow-[0_2px_12px_rgba(0,0,0,0.07)]">
-                    <PremiumImage
-                      src={art.image}
-                      alt={art.title}
-                      category={art.category}
-                      containerClassName="aspect-[16/9] w-full"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      width={480}
-                    />
-                  </div>
-                  <CategoryBadge category={art.category} className="mb-2 block" />
-                  <h3 className="card-title text-[0.95rem] leading-snug text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-3 mb-2.5">
-                    {art.title}
-                  </h3>
-                  {art.excerpt && (
-                    <p className="text-[0.75rem] text-[#666666] line-clamp-2 leading-relaxed mb-3 font-serif">{art.excerpt}</p>
-                  )}
-                  <span className="text-[0.47rem] text-[#AAAAAA] font-semibold uppercase tracking-widest">{formatDate(art.publishedAt)}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* AD 300×600 sticky */}
-          <div className="hidden lg:block">
-            <div className="sticky top-24">
-              <AdUnit format="rectangle" slot="home_sidebar_bottom" />
-            </div>
-          </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {items.map((art) => (
+                    <Link key={art.id} href={`/articulo/${art.slug}`} className="group block">
+                      <div className="overflow-hidden mb-3 rounded-sm bg-slate-100 shadow-sm">
+                        <PremiumImage
+                          src={art.image}
+                          alt={art.title}
+                          category={art.category}
+                          containerClassName="aspect-video w-full"
+                          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                          width={480}
+                        />
+                      </div>
+                      <CategoryBadge category={art.category} className="mb-1 block" />
+                      <h3 className="card-title text-[0.95rem] leading-snug text-[#111111] group-hover:text-[#C8102E] transition-colors line-clamp-2 mb-2">
+                        {art.title}
+                      </h3>
+                      <div className="flex items-center gap-2 text-[10px] text-[#777777] font-medium">
+                        <span>Por {art.author || 'Redacción'}</span>
+                        <span>•</span>
+                        <span>{formatDate(art.publishedAt)}</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
 
       </main>

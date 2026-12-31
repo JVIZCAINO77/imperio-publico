@@ -1,6 +1,7 @@
 // app/layout.js — Root Layout para Imperio Público 2.0
 import './globals.css';
 import { SITE_CONFIG } from '@/lib/data';
+import { getActiveCategories } from '@/lib/serverData';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CookieConsent from '@/components/CookieConsent';
@@ -75,7 +76,8 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const activeCategories = await getActiveCategories();
   return (
     <html lang="es" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
       <head>
@@ -134,7 +136,7 @@ export default function RootLayout({ children }) {
               },
               contactPoint: {
                 '@type': 'ContactPoint',
-                email: 'jvizcaino242@gmail.com',
+                email: 'imperiopublico@gmail.com',
                 contactType: 'editorial',
                 availableLanguage: 'Spanish',
               },
@@ -150,12 +152,12 @@ export default function RootLayout({ children }) {
       </head>
 
       <body className={`min-h-screen flex flex-col antialiased ${playfair.variable} ${inter.variable}`}>
-        <Header />
+        <Header activeCategories={activeCategories} />
         <div className="min-h-screen pb-24 md:pb-0" style={{ paddingTop: '2px' }}>
           {children}
         </div>
         <BackToTop />
-        <Footer />
+        <Footer activeCategories={activeCategories} />
         <CookieConsent />
         {/* Push Notifications — genera audiencia recurrente */}
         <PushSubscribeButton />
