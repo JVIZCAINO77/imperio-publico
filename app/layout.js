@@ -5,8 +5,6 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CookieConsent from '@/components/CookieConsent';
 import BackToTop from '@/components/BackToTop';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import PushSubscribeButton from '@/components/PushSubscribeButton';
 import Script from 'next/script';
@@ -104,10 +102,6 @@ export default function RootLayout({ children }) {
         {/* RSS Feed autodiscovery */}
         <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.name} — Últimas Noticias`} href="/feed.xml" />
 
-        {/* Google Analytics 4 */}
-        <Suspense fallback={null}>
-          <GoogleAnalytics gaId={SITE_CONFIG.gaId} />
-        </Suspense>
         {/* JSON-LD — Identidad legal del medio (visible para crawlers de Google, invisible para lectores) */}
         <script
           type="application/ld+json"
@@ -165,8 +159,10 @@ export default function RootLayout({ children }) {
         <CookieConsent />
         {/* Push Notifications — genera audiencia recurrente */}
         <PushSubscribeButton />
-        <Analytics />
-        <SpeedInsights />
+        {/* Google Analytics 4 */}
+        <Suspense fallback={null}>
+          <GoogleAnalytics gaId={SITE_CONFIG.gaId} />
+        </Suspense>
         {/* Service Worker para push + offline */}
         <Script
           id="register-sw"

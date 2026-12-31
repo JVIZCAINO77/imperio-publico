@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { SITE_CONFIG, CATEGORIES } from '@/lib/data';
@@ -19,14 +19,15 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isExtraOpen, setIsExtraOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  // Inicialización lazy — formatea la fecha solo en el cliente para evitar setState en effect
-  const [currentDate, setCurrentDate] = useState(() => {
-    if (typeof window === 'undefined') return '';
-    const now = new Date();
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    const dateStr = now.toLocaleDateString('es-DO', options);
-    return dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-  });
+  const currentDate = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-DO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      return dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    },
+    () => ''
+  );
   const dropdownRef = useRef(null);
   const [tickerItems, setTickerItems] = useState([]);
 
