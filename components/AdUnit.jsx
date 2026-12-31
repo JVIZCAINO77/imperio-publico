@@ -21,36 +21,43 @@ export default function AdUnit({ slot, format = 'rectangle', className = '' }) {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (e) {}
 
-    // Colapsar el wrapper si el anuncio no se rellena.
-    // AdSense escribe data-ad-status="filled"|"unfilled" en el <ins>.
+    // Colapsar por defecto; solo expandir si AdSense rellena el anuncio (data-ad-status="filled")
     const collapse = () => {
-      wrapper.style.display = 'none';
       wrapper.style.height = '0';
       wrapper.style.overflow = 'hidden';
       wrapper.style.margin = '0';
       wrapper.style.padding = '0';
-      wrapper.style.border = 'none';
     };
+
+    const expand = () => {
+      wrapper.style.height = 'auto';
+      wrapper.style.overflow = 'visible';
+      wrapper.style.margin = '';
+      wrapper.style.padding = '';
+    };
+
+    collapse();
 
     const observer = new MutationObserver(() => {
       const status = ins.getAttribute('data-ad-status');
-      if (status === 'unfilled') {
-        collapse();
+      if (status === 'filled') {
+        expand();
         observer.disconnect();
-      } else if (status === 'filled') {
+      } else if (status === 'unfilled') {
+        collapse();
         observer.disconnect();
       }
     });
 
     observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
 
-    // Fallback: si en 3 segundos AdSense no respondió (bloqueado por CSP/adblocker)
-    // y el <ins> sigue vacío (sin iframe hijo), colapsar también.
     const timer = setTimeout(() => {
       observer.disconnect();
       const status = ins.getAttribute('data-ad-status');
       const hasContent = ins.querySelector('iframe') !== null;
-      if (!status || status === 'unfilled' || !hasContent) {
+      if (status === 'filled' && hasContent) {
+        expand();
+      } else {
         collapse();
       }
     }, 3000);
@@ -74,10 +81,9 @@ export default function AdUnit({ slot, format = 'rectangle', className = '' }) {
     );
   }
 
-  // ── EN PRODUCCIÓN: AdSense controla su propio tamaño ────────────────────
-  // Arranca sin altura reservada para evitar saltos o huecos blancos cuando no hay anuncio.
+  // ── EN PRODUCCIÓN: inicia colapsado (0px) hasta que AdSense rellene el anuncio ──
   return (
-    <div ref={wrapperRef} className={`ad-unit-wrapper ${className}`} style={{ minHeight: 0 }}>
+    <div ref={wrapperRef} className={`ad-unit-wrapper ${className}`} style={{ height: 0, overflow: 'hidden', margin: 0, padding: 0 }}>
       <ins
         ref={insRef}
         className="adsbygoogle"

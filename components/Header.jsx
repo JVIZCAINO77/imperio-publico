@@ -9,7 +9,7 @@ import ServiceWidgets from './ServiceWidgets';
 import MobileMenu from './MobileMenu';
 import MegaMenu from './MegaMenu';
 
-const NAV_MAIN = ['politica', 'policia', 'deportes', 'economia', 'internacional', 'tecnologia', 'entretenimiento'];
+const NAV_MAIN = ['nacional', 'politica', 'policia', 'deportes', 'economia', 'internacional', 'tecnologia', 'entretenimiento'];
 
 export default function Header({ activeCategories = [] }) {
   const router = useRouter();

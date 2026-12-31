@@ -43,6 +43,7 @@ function CategoryBadge({ category, className = '' }) {
 }
 
 const HOME_SECTIONS = [
+  { slug: 'nacional', label: 'Nacional' },
   { slug: 'politica', label: 'Política' },
   { slug: 'policia', label: 'Policía' },
   { slug: 'deportes', label: 'Deportes' },
@@ -55,6 +56,7 @@ export default async function HomePage() {
     dailyTop,
     latest,
     mostRead,
+    nacional,
     politica,
     policia,
     deportes,
@@ -64,6 +66,7 @@ export default async function HomePage() {
     getDailyTopArticles(20, 6),
     getLatestArticles(30),
     getMostReadArticles(5),
+    getArticlesByCategory('nacional', 6),
     getArticlesByCategory('politica', 6),
     getArticlesByCategory('policia', 6),
     getArticlesByCategory('deportes', 6),
@@ -90,6 +93,7 @@ export default async function HomePage() {
 
   // Deduplicar entre bloques de sección
   const sectionRaw = {
+    nacional: nacional.map(sanitize),
     politica: politica.map(sanitize),
     policia: policia.map(sanitize),
     deportes: deportes.map(sanitize),
@@ -231,7 +235,7 @@ export default async function HomePage() {
                 </div>
 
                 <div className="relative">
-                  <div className="absolute left-[46px] top-0 bottom-0 w-px bg-[#E5E5E5]" />
+                  <div className="absolute left-[70px] top-0 bottom-0 w-px bg-[#E5E5E5]" />
                   <div>
                     {todayUpdates.map((art) => (
                       <Link
@@ -239,8 +243,8 @@ export default async function HomePage() {
                         href={`/articulo/${art.slug}`}
                         className="group flex gap-3 items-start py-2.5 border-b border-[#F0F0F0] last:border-0 hover:bg-[#FAFAFA] -mx-2 px-2 rounded-sm transition-colors"
                       >
-                        <div className="w-11 shrink-0 text-right">
-                          <span className="text-[10px] font-black text-[#C8102E] tabular-nums block mt-0.5">
+                        <div className="w-16 shrink-0 text-right">
+                          <span className="text-[10px] font-black text-[#C8102E] tabular-nums whitespace-nowrap block mt-0.5">
                             {toTime(art.publishedAt)}
                           </span>
                         </div>

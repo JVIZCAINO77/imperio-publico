@@ -9,7 +9,7 @@ import { CATEGORIES, SITE_CONFIG } from '@/lib/data';
 export default function MobileMenu({ isOpen, onClose, tickerItems = [] }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
-  const MAIN_SLUGS = ['politica', 'policia', 'deportes', 'economia', 'internacional', 'tecnologia', 'entretenimiento'];
+  const MAIN_SLUGS = ['nacional', 'politica', 'policia', 'deportes', 'economia', 'internacional', 'tecnologia', 'entretenimiento'];
   const visibleCats = CATEGORIES
     .filter((cat) => MAIN_SLUGS.includes(cat.slug))
     .sort((a, b) => MAIN_SLUGS.indexOf(a.slug) - MAIN_SLUGS.indexOf(b.slug));
