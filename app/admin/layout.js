@@ -4,14 +4,12 @@ export const dynamic = 'force-dynamic';
 import { createClient } from '@/lib/supabase/server';
 import { getAdminClient } from '@/lib/supabase/admin'; // Fix C2
 import Link from 'next/link';
-import BotControls from '@/components/BotControls';
 
 
 export default async function AdminLayout({ children }) {
   let user = null;
   let profile = null;
   let isAdmin = false;
-  let botEnabled = false;
 
   try {
     const supabase = await createClient();
@@ -35,19 +33,6 @@ export default async function AdminLayout({ children }) {
 
     profile = profileData;
     isAdmin = profile?.role === 'admin';
-
-    // La tabla settings puede no existir aún — no debe romper el layout
-    try {
-      const { data: botSetting } = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', 'automation_enabled')
-        .maybeSingle();
-      botEnabled = botSetting?.value === true;
-    } catch (_settingsErr) {
-      // Ignorar si la tabla settings no existe
-      botEnabled = false;
-    }
   } catch (layoutError) {
     console.error('[AdminLayout] Error cargando datos:', layoutError);
     // Si hay un error grave de auth, mostrar solo el children
@@ -88,14 +73,6 @@ export default async function AdminLayout({ children }) {
               </Link>
             )}
           </nav>
-
-          {/* Bot Controls — Solo Admin */}
-          {isAdmin && (
-            <div className="mt-8">
-              <p className="text-[8px] font-black uppercase tracking-widest text-white/30 mb-3">Agentes IA</p>
-              <BotControls initialEnabled={botEnabled} />
-            </div>
-          )}
 
           {/* Rol Badge */}
           <div className={`mt-8 inline-flex items-center px-3 py-1.5 text-[8px] font-black uppercase tracking-widest ${

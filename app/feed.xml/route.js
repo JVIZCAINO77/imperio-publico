@@ -1,8 +1,8 @@
 import { getLatestArticles } from '@/lib/serverData';
 import { SITE_CONFIG } from '@/lib/data';
 
-// RSS se actualiza cada 5 min — no necesita ser completamente dinámico
-export const revalidate = 300;
+// RSS con respaldo ISR de 1h — se purga bajo demanda al publicar un artículo
+export const revalidate = 3600;
 
 function escapeXml(unsafe) {
   if (!unsafe) return '';

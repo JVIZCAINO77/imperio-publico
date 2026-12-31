@@ -5,8 +5,8 @@ import { getCategoryBySlug, CATEGORIES, SITE_CONFIG } from '@/lib/data';
 import ArticleCard from '@/components/ArticleCard';
 import AdUnit from '@/components/AdUnit';
 
-// ISR: revalidar cada 5 minutos — balance entre frescura y velocidad
-export const revalidate = 300;
+// ISR de respaldo: 1 hora — se purga bajo demanda al publicar en esta categoría
+export const revalidate = 3600;
 
 // Pre-renderiza las 12 categorías en build time (SSG).
 // Se sirven desde el CDN de Vercel como HTML estático — carga instantánea.

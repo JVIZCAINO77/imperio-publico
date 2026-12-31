@@ -2,8 +2,8 @@
 import { getAllArticles } from '@/lib/serverData';
 import { CATEGORIES, SITE_CONFIG } from '@/lib/data';
 
-// Google rastrea el sitemap cada pocas horas — ISR 1h es más que suficiente
-export const revalidate = 3600;
+// Google rastrea el sitemap cada pocas horas — ISR 6h + purga bajo demanda al publicar
+export const revalidate = 21600;
 
 export default async function sitemap() {
   // Rutas estáticas base

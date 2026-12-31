@@ -6,7 +6,8 @@ import PremiumImage from '@/components/PremiumImage';
 import AdUnit from '@/components/AdUnit';
 import ArticleCarousel from '@/components/ArticleCarousel';
 
-export const revalidate = 300;
+// ISR de respaldo: 1 hora — el bot y el panel admin purgan la portada bajo demanda con revalidatePath('/')
+export const revalidate = 3600;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function timeAgo(dateStr) {

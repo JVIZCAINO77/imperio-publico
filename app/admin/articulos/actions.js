@@ -33,19 +33,26 @@ export async function deleteArticle(id) {
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   );
-  const { error } = await serviceClient
+  const { data: deleted, error } = await serviceClient
     .from('articles')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('slug, category')
+    .single();
 
   if (error) {
     throw new Error(`Error al borrar: ${error.message}`);
   }
 
-  // 3. Revalidar rutas para actualizar la UI
+  // 3. Revalidar rutas para actualizar la UI y el sitio público
   revalidatePath('/admin/articulos');
   revalidatePath('/admin');
-  revalidatePath('/'); // Purgar portada también
+  revalidatePath('/');
+  if (deleted?.category) revalidatePath(`/categoria/${deleted.category}`);
+  if (deleted?.slug) revalidatePath(`/articulo/${deleted.slug}`);
+  revalidatePath('/feed.xml');
+  revalidatePath('/news-sitemap.xml');
+  revalidatePath('/sitemap.xml');
   
   return { success: true };
 }

@@ -158,7 +158,13 @@ export async function POST(request) {
     }
 
     revalidatePath('/admin/articulos');
+    revalidatePath('/admin');
     revalidatePath('/');
+    if (category) revalidatePath(`/categoria/${category}`);
+    revalidatePath(`/articulo/${data.slug}`);
+    revalidatePath('/feed.xml');
+    revalidatePath('/news-sitemap.xml');
+    revalidatePath('/sitemap.xml');
 
     return NextResponse.json({ success: true, id: data.id, slug: data.slug }, { status: 201 });
 
@@ -225,6 +231,11 @@ export async function PATCH(request) {
     revalidatePath('/admin/articulos');
     revalidatePath('/admin');
     revalidatePath('/');
+    if (category) revalidatePath(`/categoria/${category}`);
+    revalidatePath(`/articulo/${slug}`);
+    revalidatePath('/feed.xml');
+    revalidatePath('/news-sitemap.xml');
+    revalidatePath('/sitemap.xml');
 
     return NextResponse.json({ success: true });
 

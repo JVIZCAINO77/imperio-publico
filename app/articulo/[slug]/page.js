@@ -16,7 +16,7 @@ import PremiumImage from '@/components/PremiumImage';
 import ViewCounter from '@/components/ViewCounter';
 import { notFound } from 'next/navigation';
 
-export const revalidate = 3600; // ISR: 1 hora — los artículos publicados no cambian. Ahorra CPU máximo.
+export const revalidate = 86400; // ISR: 24 horas — los artículos publicados no cambian; se purga bajo demanda si se editan.
 
 // C-2: Pre-render los 100 slugs más recientes en build para eliminar cold-starts
 export async function generateStaticParams() {

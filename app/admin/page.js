@@ -8,8 +8,6 @@ import { getAdminClient } from '@/lib/supabase/admin'; // Fix C2: cliente admin 
 import { getLatestArticles } from '@/lib/serverData';
 import { SITE_CONFIG } from '@/lib/data';
 import Link from 'next/link';
-import AutomationToggle from '@/components/AutomationToggle';
-import AgentsDashboard from '@/components/AgentsDashboard';
 import TrafficDashboard from '@/components/TrafficDashboard';
 import ImageRepairButton from '@/components/ImageRepairButton';
 
@@ -48,14 +46,7 @@ export default async function AdminDashboardPage() {
     .from('profiles')
     .select('*', { count: 'exact', head: true });
 
-  // 2. Estado del bot
-  const { data: botSetting } = await supabase
-    .from('settings')
-    .select('value')
-    .eq('key', 'automation_enabled')
-    .maybeSingle();
-
-  // 3. Perfil para verificar rol
+  // Perfil para verificar rol
   const { data: profile } = await supabaseAdmin
     .from('profiles')
     .select('role')
@@ -94,11 +85,6 @@ export default async function AdminDashboardPage() {
             </span>
           </p>
         </div>
-        {isAdmin && (
-          <div className="min-w-[300px]">
-            <AutomationToggle initialValue={botSetting?.value} isAdmin={isAdmin} />
-          </div>
-        )}
       </div>
 
       {/* TRÁFICO — SOLO ADMIN */}
@@ -121,9 +107,6 @@ export default async function AdminDashboardPage() {
           ))}
         </div>
       )}
-
-      {/* Panel de Agentes — solo admin */}
-      {isAdmin && <AgentsDashboard botEnabled={botSetting?.value === true} />}
 
       {/* Reparación de Imágenes — solo admin */}
       {isAdmin && (

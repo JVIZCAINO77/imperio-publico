@@ -2,7 +2,7 @@
 import { getLatestArticles } from '@/lib/serverData';
 import { SITE_CONFIG } from '@/lib/data';
 
-export const revalidate = 1800; // ISR: regenerar cada 30 minutos (Google News indexa las últimas 48h)
+export const revalidate = 3600; // ISR de respaldo: 1h — se purga bajo demanda al publicar un artículo
 
 function escapeXml(str) {
   if (!str) return '';

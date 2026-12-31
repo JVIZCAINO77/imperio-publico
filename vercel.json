@@ -1,24 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
 
-  "crons": [
-    { "path": "/api/cron/bot",       "schedule": "0 14 * * *" },
-    { "path": "/api/cron/bot",       "schedule": "0 17 * * *" },
-    { "path": "/api/cron/bot",       "schedule": "0 20 * * *" },
-    { "path": "/api/cron/self-heal", "schedule": "0 23 * * *" }
-  ],
-
   "functions": {
-    "app/api/cron/bot/route.js": {
-      "maxDuration": 55,
-      "memory": 512
-    },
-    "app/api/cron/self-heal/route.js": {
-      "maxDuration": 55
-    },
     "app/api/og/route.js": {
-      "maxDuration": 10,
-      "memory": 512
+      "maxDuration": 10
     },
     "app/api/articles/latest/route.js": {
       "maxDuration": 10
@@ -27,23 +12,19 @@
       "maxDuration": 5
     },
     "app/api/admin/articles/route.js": {
-      "maxDuration": 55,
-      "memory": 256
+      "maxDuration": 55
     },
     "app/api/admin/post-social/route.js": {
-      "maxDuration": 45,
-      "memory": 256
+      "maxDuration": 45
     },
     "app/api/admin/repair-proxy/route.js": {
-      "maxDuration": 30,
-      "memory": 256
+      "maxDuration": 30
     },
     "app/api/admin/refresh-fb-token/route.js": {
       "maxDuration": 30
     },
     "app/api/internalize-image/route.js": {
-      "maxDuration": 30,
-      "memory": 256
+      "maxDuration": 30
     },
     "app/api/newsletter/subscribe/route.js": {
       "maxDuration": 10

@@ -14,8 +14,8 @@ export async function generateMetadata({ searchParams }) {
 }
 
 export default async function SearchPage({ searchParams }) {
-  const query = (await searchParams).q || '';
-  const results = await searchArticles(query);
+  const query = ((await searchParams).q || '').trim().slice(0, 100);
+  const results = query.length >= 2 ? await searchArticles(query) : [];
 
   return (
     <main className="min-h-screen bg-white">
