@@ -6,14 +6,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CATEGORIES, SITE_CONFIG } from '@/lib/data';
 
-export default function MobileMenu({ isOpen, onClose, tickerItems = [], activeCategories = [] }) {
+export default function MobileMenu({ isOpen, onClose, tickerItems = [] }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
-  const activeSet = new Set(activeCategories);
-  const visibleCats = CATEGORIES.filter((cat) => {
-    if (cat.nav === false) return false;
-    return activeCategories.length > 0 ? activeSet.has(cat.slug) : true;
-  });
+  const MAIN_SLUGS = ['politica', 'policia', 'deportes', 'economia', 'internacional', 'tecnologia', 'entretenimiento'];
+  const visibleCats = CATEGORIES
+    .filter((cat) => MAIN_SLUGS.includes(cat.slug))
+    .sort((a, b) => MAIN_SLUGS.indexOf(a.slug) - MAIN_SLUGS.indexOf(b.slug));
 
   const handleSearch = (e) => {
     e.preventDefault();

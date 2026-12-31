@@ -73,12 +73,8 @@ export default function Header({ activeCategories = [] }) {
     }
   };
 
-  const activeSet = new Set(activeCategories);
   const navCategories = CATEGORIES
-    .filter((cat) => {
-      if (!NAV_MAIN.includes(cat.slug)) return false;
-      return activeCategories.length > 0 ? activeSet.has(cat.slug) : true;
-    })
+    .filter((cat) => NAV_MAIN.includes(cat.slug))
     .sort((a, b) => NAV_MAIN.indexOf(a.slug) - NAV_MAIN.indexOf(b.slug));
 
   const todayHeadline = tickerItems[0] || null;
